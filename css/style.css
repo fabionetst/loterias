@@ -1,0 +1,244 @@
+/* ==========================================================================
+   0. VARIÁVEIS DE COR (Design Tokens)
+   Centraliza a paleta para facilitar manutenção e futuros temas
+   ========================================================================== */
+:root {
+    /* Cores da marca / tema Lotofácil */
+    --cor-primaria: #6b21a8;
+    --cor-primaria-hover: #581c87;
+    --cor-primaria-suave: #f3e8ff;
+    --cor-primaria-sombra: rgba(107, 33, 168, 0.2);
+
+    /* Superfícies e fundos */
+    --cor-fundo-pagina: #f4f4f6;
+    --cor-fundo-cartao: #ffffff;
+    --cor-fundo-resultado: #f6f8fa;
+
+    /* Textos */
+    --cor-texto-principal: #1f2328;
+    --cor-texto-secundario: #57606a;
+    --cor-texto-inverso: #ffffff;
+
+    /* Bordas */
+    --cor-borda-cartao: #d0d7de;
+    --cor-borda-dezena: #8c959f;
+}
+
+/* ==========================================================================
+   1. BASE: MOBILE-FIRST (Estilos padrão aplicados primeiro para celulares)
+   ========================================================================== */
+
+/* Reset básico: o seletor universal (*) aplica as regras a todos os elementos */
+* {
+    /* Faz com que padding e border sejam contados DENTRO da largura/altura definidas,
+       evitando que elementos estrapolem a largura da tela do celular */
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    /* Pilha de fontes nativas do sistema operacional (carrega rápido sem baixar fontes externas) */
+    font-family: system-ui, -apple-system, sans-serif;
+    
+    /* Altura da linha de 1.5x o tamanho da fonte melhora a leitura em telas pequenas */
+    line-height: 1.5;
+    background-color: var(--cor-fundo-pagina);
+    color: var(--cor-texto-principal);
+    
+    /* A unidade 'rem' é relativa ao tamanho da fonte raiz (geralmente 1rem = 16px) */
+    padding: 1rem;
+}
+
+header,
+main,
+footer {
+    width: 100%;
+}
+
+header {
+    /* Cria uma faixa superior com a cor do tema da Lotofácil */
+    background-color: var(--cor-primaria);
+    color: var(--cor-texto-inverso);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    text-align: center;
+    
+    /* Sombra suave para dar leve profundidade */
+    box-shadow: 0 2px 6px var(--cor-primaria-sombra);
+}
+
+h1 {
+    font-size: clamp(1.35rem, 4vw, 1.65rem);
+    font-weight: 700;
+    
+    /* Aumenta o respiro entre as letras (tracking) e deixa em caixa alta,
+       técnica clássica para cabeçalhos de aplicativos ficarem elegantes */
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.25rem; /* Equivale a ~20px */
+    margin-bottom: 0.75rem;
+    color: var(--cor-primaria);
+}
+
+h3 {
+    font-size: 1rem; /* Equivale a ~16px */
+    margin-bottom: 0.25rem;
+}
+
+section {
+    background-color: var(--cor-fundo-cartao);
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--cor-borda-cartao);
+}
+
+/* Grade 5x5 do volante usando CSS Grid */
+.volante {
+    display: grid;
+    
+    /* Cria 5 colunas de largura igual. '1fr' significa 1 fração do espaço disponível */
+    grid-template-columns: repeat(5, 1fr);
+    
+    /* Espaçamento uniforme entre linhas e colunas da grade */
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.dezena {
+    /* Mantém a proporção 1 para 1 (largura igual à altura), garantindo um quadrado perfeito
+       mesmo quando a tela muda de tamanho */
+    aspect-ratio: 1 / 1;
+    
+    /* Altura mínima de 44px: padrão de acessibilidade para evitar cliques errados com o dedo */
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1px solid var(--cor-borda-dezena);
+    
+    /* Transforma o quadrado perfeito (aspect-ratio 1/1) em um círculo perfeito */
+    border-radius: 50%;
+    background-color: var(--cor-fundo-cartao);
+    color: var(--cor-texto-principal);
+    cursor: pointer;
+}
+
+/* Estilo preparado para quando o código adicionar a classe 'selecionada' ao botão */
+.dezena.selecionada {
+    background-color: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: var(--cor-texto-inverso);
+}
+
+.btn-principal {
+    display: block;
+    width: 100%; /* Ocupa toda a largura no celular para facilitar o toque */
+    min-height: 48px;
+    font-size: 1rem;
+    font-weight: 600;
+    background-color: var(--cor-primaria);
+    color: var(--cor-texto-inverso);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 1rem;
+}
+
+/* Pseudo-classe :active ativa no exato instante em que o usuário pressiona o botão */
+.btn-principal:active {
+    opacity: 0.9;
+}
+
+.resultado {
+    padding: 0.75rem;
+    background-color: var(--cor-fundo-resultado);
+    border-radius: 6px;
+}
+
+footer {
+    margin-top: 1.25rem;
+    font-size: 0.875rem; /* Equivale a ~14px */
+    color: var(--cor-texto-secundario);
+}
+
+.versao {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.status-base {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem; /* ~13px: menor que o texto padrão para não chamar atenção */
+    color: var(--cor-texto-secundario);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-discreto {
+    background: none;
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--cor-texto-secundario);
+    cursor: pointer;
+}
+
+.btn-discreto:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+
+/* ==========================================================================
+   2. DESKTOP / TABLET (Regras ativadas apenas quando a tela >= 600px)
+   ========================================================================== */
+
+/* Media Query: verifica se a largura da janela é de no mínimo 600 pixels */
+@media (min-width: 600px) {
+    body {
+        /* Aumenta o respiro superior/inferior em monitores */
+        padding: 2rem 1rem;
+    }
+
+    header,
+    main,
+    footer {
+        /* Limita a largura máxima para os botões do volante não ficarem gigantes no PC */
+        max-width: 440px;
+        
+        /* Propriedade lógica moderna: equivale a 'margin-left: auto; margin-right: auto;',
+           centralizando os blocos horizontalmente na tela */
+        margin-inline: auto;
+    }
+
+    section {
+        padding: 1.5rem;
+    }
+
+    .volante {
+        gap: 0.65rem;
+    }
+
+    /* Pseudo-classe :hover fica restrita a telas maiores (onde há mouse) para não deixar
+       efeitos presos após o toque na tela do celular */
+    .dezena:hover {
+        background-color: var(--cor-primaria-suave);
+        border-color: var(--cor-primaria);
+    }
+
+    .dezena.selecionada:hover {
+        background-color: var(--cor-primaria-hover);
+    }
+
+    .btn-principal:hover {
+        background-color: var(--cor-primaria-hover);
+    }
+}

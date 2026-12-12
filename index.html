@@ -1,32 +1,94 @@
+<!-- Define que o documento segue o padrão HTML5 -->
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Loterias</title>
-    </head>
-    <body>
-<pre>
-    Loterias
 
-    Lotofácil
+<!-- Define o idioma principal como português do Brasil (ajuda leitores de tela e buscadores) -->
+<html lang="pt-BR">
 
-    01 02 03 04 05
-    06 07 08 09 10
-    11 12 13 14 15
-    16 17 18 19 20
-    21 22 23 24 25
+<head>
+    <!-- Garante a codificação UTF-8 para exibir acentos e cedilha corretamente -->
+    <meta charset="UTF-8">
 
-    [Gerar]
+    <!-- Base do Mobile-First: faz a largura da página acompanhar a largura real da tela do celular sem zoom artificial -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    Dezenas:
-    Ainda não foi gerado dezenas.
+    <title>Loterias</title>
 
-    Aviso!
-    Esse aplicativo é somente
-    para gerar dezenas aleatórias, 
-    não garantindo premiação.
-    Jogue com responsabilidade.
+    <!-- Conecta a folha de estilos externa ao HTML -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
 
-    Versão Alpha-20261210
-</pre>
-    </body>
+<body>
+
+    <!-- Cabeçalho principal da página -->
+    <header>
+        <h1>Loterias</h1>
+    </header>
+
+    <!-- Conteúdo principal e único da página (bom para acessibilidade e navegação por teclado) -->
+    <main>
+        <!-- Agrupa um bloco temático; aria-labelledby vincula esta seção ao texto do h2 abaixo -->
+        <section aria-labelledby="titulo-jogo">
+            <h2 id="titulo-jogo">Lotofácil</h2>
+
+            <!-- Contêiner da grade 5x5.
+                 role="group" e aria-label informam aos leitores de tela que os 25 botões formam um único volante -->
+            <div class="volante" role="group" aria-label="Volante da Lotofácil de 01 a 25">
+                
+                <!-- type="button" evita que o botão tente enviar um formulário ao ser clicado -->
+                <button type="button" class="dezena">01</button>
+                <button type="button" class="dezena">02</button>
+                <button type="button" class="dezena">03</button>
+                <button type="button" class="dezena">04</button>
+                <button type="button" class="dezena">05</button>
+
+                <button type="button" class="dezena">06</button>
+                <button type="button" class="dezena">07</button>
+                <button type="button" class="dezena">08</button>
+                <button type="button" class="dezena">09</button>
+                <button type="button" class="dezena">10</button>
+
+                <button type="button" class="dezena">11</button>
+                <button type="button" class="dezena">12</button>
+                <button type="button" class="dezena">13</button>
+                <button type="button" class="dezena">14</button>
+                <button type="button" class="dezena">15</button>
+
+                <button type="button" class="dezena">16</button>
+                <button type="button" class="dezena">17</button>
+                <button type="button" class="dezena">18</button>
+                <button type="button" class="dezena">19</button>
+                <button type="button" class="dezena">20</button>
+
+                <button type="button" class="dezena">21</button>
+                <button type="button" class="dezena">22</button>
+                <button type="button" class="dezena">23</button>
+                <button type="button" class="dezena">24</button>
+                <button type="button" class="dezena">25</button>
+            </div>
+
+            <!-- Botão de ação principal; o id será usado futuramente pelo JavaScript/TypeScript -->
+            <button type="button" id="btn-gerar" class="btn-principal">Gerar</button>
+
+            <!-- Área reservada para exibir as dezenas sorteadas -->
+            <div class="resultado">
+                <h3>Dezenas:</h3>
+                <p id="resultado-dezenas">Ainda não foi gerado dezenas.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Gerador de combinações para Lotofácil.</p>
+        <!-- Status discreto do último concurso + opção de exportar base atualizada -->
+        <p class="status-base">
+            <span id="info-ultimo-concurso">Carregando base de concursos...</span>
+            <button type="button" id="btn-exportar-json" class="btn-discreto" hidden>
+                Baixar JSON atualizado
+            </button>
+        </p>
+        <p class="versao">Versão 1.0</p>
+    </footer>
+
+    <script type="module" src="js/AppLotofacil.js"></script>
+</body>
 </html>
