@@ -1,0 +1,118 @@
+/* ==========================================================================
+   CONTROLES: Painel de Filtros, Botão Gerar e Exibição do Resultado
+   ========================================================================== */
+
+/* Painel retrátil de chaves dos filtros */
+.painel-filtros {
+    margin-bottom: 1rem;
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--cor-fundo-pagina);
+}
+
+.painel-filtros summary {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--cor-texto-principal);
+    cursor: pointer;
+    user-select: none;
+}
+
+.lista-filtros {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.divisor-filtros {
+    border: none;
+    border-top: 1px solid var(--cor-borda-cartao);
+    margin: 0.15rem 0;
+}
+
+.chave-filtro {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    color: var(--cor-texto-principal);
+    cursor: pointer;
+}
+
+.chave-filtro input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+/* Botão principal de ação */
+#btn-gerar {
+    width: 100%;
+    padding: 0.85rem;
+    background-color: var(--cor-primaria);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#btn-gerar:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+/* Caixa com as dezenas geradas e estatísticas */
+.caixa-resultado {
+    margin-top: 1rem;
+    padding: 0.85rem;
+    border-radius: 8px;
+    background-color: var(--cor-fundo-pagina);
+    font-size: 0.95rem;
+}
+
+#resultado-dezenas {
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: var(--cor-texto-principal);
+}
+
+/* Grade simétrica 5x3 para exibir as 15 dezenas geradas */
+.grade-resultado {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.45rem;
+}
+
+.dezena-resultado {
+    background-color: var(--cor-fundo-cartao);
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 6px;
+    padding: 0.35rem 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-primaria);
+}
+
+/* Área do resumo estatístico com itens flexíveis */
+.resumo-estatistico {
+    margin-top: 0.65rem;
+    font-size: 0.8rem;
+    color: var(--cor-texto-secundario);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.35rem;
+}
+
+/* Destaque em vermelho quando o jogo completo (15 dezenas) tem algum indicador fora do padrão */
+.stat-alerta {
+    color: var(--cor-alerta);
+    font-weight: 700;
+}

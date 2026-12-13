@@ -1,0 +1,99 @@
+/* ==========================================================================
+   BASE: Variáveis de Tema, Reset, Estrutura Global, Rodapé e Responsividade
+   ========================================================================== */
+:root {
+    --cor-primaria: #6c1d9e;
+    --cor-primaria-hover: #53147a;
+    --cor-alerta: #dc2626;
+    --cor-fundo-pagina: #f3f4f6;
+    --cor-fundo-cartao: #ffffff;
+    --cor-borda-cartao: #d1d5db;
+    --cor-texto-principal: #1f2937;
+    --cor-texto-secundario: #6b7280;
+    --cor-bola-fundo: #ffffff;
+    --cor-bola-borda: #6b7280;
+    --cor-bola-ativa-fundo: #6c1d9e;
+    --cor-bola-ativa-texto: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--cor-fundo-pagina);
+    color: var(--cor-texto-principal);
+    line-height: 1.5;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+header, main, footer {
+    width: 100%;
+    max-width: 440px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+header h1 {
+    color: var(--cor-primaria);
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+header p {
+    color: var(--cor-texto-secundario);
+    font-size: 0.9rem;
+}
+
+/* Rodapé discreto com status da base e botão de exportação */
+footer {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--cor-texto-secundario);
+}
+
+.status-base {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-discreto {
+    background: none;
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--cor-texto-secundario);
+    cursor: pointer;
+}
+
+.btn-discreto:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.versao {
+    margin-top: 0.35rem;
+    font-weight: 700;
+}
+
+/* Ajustes para Tablet e Desktop (telas maiores que 600px) */
+@media (min-width: 600px) {
+    body {
+        padding: 2rem 1rem;
+    }
+}

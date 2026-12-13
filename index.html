@@ -1,64 +1,50 @@
-<!-- Define que o documento segue o padrão HTML5 -->
 <!DOCTYPE html>
-
-<!-- Define o idioma principal como português do Brasil (ajuda leitores de tela e buscadores) -->
 <html lang="pt-BR">
-
 <head>
-    <!-- Garante a codificação UTF-8 para exibir acentos e cedilha corretamente -->
     <meta charset="UTF-8">
-
-    <!-- Base do Mobile-First: faz a largura da página acompanhar a largura real da tela do celular sem zoom artificial -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Loterias</title>
-
-    <!-- Conecta a folha de estilos externa ao HTML -->
+    <title>Gerador Lotofácil</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-
-    <!-- Cabeçalho principal da página -->
     <header>
-        <h1>Loterias</h1>
+        <h1>Lotofácil</h1>
+        <p>Gerador inteligente de combinações</p>
     </header>
 
-    <!-- Conteúdo principal e único da página (bom para acessibilidade e navegação por teclado) -->
     <main>
-        <!-- Agrupa um bloco temático; aria-labelledby vincula esta seção ao texto do h2 abaixo -->
-        <section aria-labelledby="titulo-jogo">
-            <h2 id="titulo-jogo">Lotofácil</h2>
+        <section class="cartao-jogo" aria-labelledby="titulo-jogo">
+            <!-- Cabeçalho do cartão com contador de dezenas marcadas e botão limpar -->
+            <div class="cabecalho-volante">
+                <h2 id="titulo-jogo">Volante (01 a 25)</h2>
+                <div class="acoes-volante">
+                    <span id="contador-selecionadas" class="contador-volante">0/15</span>
+                    <button type="button" id="btn-limpar" class="btn-limpar">Limpar</button>
+                </div>
+            </div>
 
-            <!-- Contêiner da grade 5x5.
-                 role="group" e aria-label informam aos leitores de tela que os 25 botões formam um único volante -->
-            <div class="volante" role="group" aria-label="Volante da Lotofácil de 01 a 25">
-                
-                <!-- type="button" evita que o botão tente enviar um formulário ao ser clicado -->
+            <!-- Grade 5x5 das 25 dezenas clicáveis da Lotofácil -->
+            <div class="grade-volante" role="group" aria-label="Dezenas da Lotofácil">
                 <button type="button" class="dezena">01</button>
                 <button type="button" class="dezena">02</button>
                 <button type="button" class="dezena">03</button>
                 <button type="button" class="dezena">04</button>
                 <button type="button" class="dezena">05</button>
-
                 <button type="button" class="dezena">06</button>
                 <button type="button" class="dezena">07</button>
                 <button type="button" class="dezena">08</button>
                 <button type="button" class="dezena">09</button>
                 <button type="button" class="dezena">10</button>
-
                 <button type="button" class="dezena">11</button>
                 <button type="button" class="dezena">12</button>
                 <button type="button" class="dezena">13</button>
                 <button type="button" class="dezena">14</button>
                 <button type="button" class="dezena">15</button>
-
                 <button type="button" class="dezena">16</button>
                 <button type="button" class="dezena">17</button>
                 <button type="button" class="dezena">18</button>
                 <button type="button" class="dezena">19</button>
                 <button type="button" class="dezena">20</button>
-
                 <button type="button" class="dezena">21</button>
                 <button type="button" class="dezena">22</button>
                 <button type="button" class="dezena">23</button>
@@ -66,20 +52,66 @@
                 <button type="button" class="dezena">25</button>
             </div>
 
-            <!-- Botão de ação principal; o id será usado futuramente pelo JavaScript/TypeScript -->
-            <button type="button" id="btn-gerar" class="btn-principal">Gerar</button>
+            <!-- Painel retrátil com chaves individuais e chave mestre para marcar/desmarcar todos -->
+            <details class="painel-filtros">
+                <summary>Filtros Estatísticos (Opcional)</summary>
+                <div class="lista-filtros">
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-marcar-todos">
+                        <span><strong>Marcar / Desmarcar todos</strong></span>
+                    </label>
+                    <hr class="divisor-filtros">
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-par-impar">
+                        <span>Equilíbrio Pares/Ímpares (7 a 9 ímpares)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-repetidas">
+                        <span>Repetidas do último concurso (8 a 10)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-soma">
+                        <span>Soma das dezenas (170 a 220)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-moldura">
+                        <span>Moldura do volante (9 a 11)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-primos">
+                        <span>Números Primos (4 a 7)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-fibonacci">
+                        <span>Sequência de Fibonacci (3 a 5)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-multiplos3">
+                        <span>Múltiplos de 3 (4 a 6)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="peso-quentes">
+                        <span>Priorizar dezenas quentes (últimos 20)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="peso-atrasadas">
+                        <span>Priorizar dezenas atrasadas</span>
+                    </label>
+                </div>
+            </details>
 
-            <!-- Área reservada para exibir as dezenas sorteadas -->
-            <div class="resultado">
-                <h3>Dezenas:</h3>
-                <p id="resultado-dezenas">Ainda não foi gerado dezenas.</p>
+            <button type="button" id="btn-gerar">Gerar</button>
+
+            <div class="caixa-resultado">
+                <p><strong>Dezenas:</strong></p>
+                <p id="resultado-dezenas">Clique nas dezenas acima ou pressione Gerar.</p>
+                <p id="resumo-estatistico" class="resumo-estatistico"></p>
             </div>
         </section>
     </main>
 
     <footer>
         <p>Gerador de combinações para Lotofácil.</p>
-        <!-- Status discreto do último concurso + opção de exportar base atualizada -->
         <p class="status-base">
             <span id="info-ultimo-concurso">Carregando base de concursos...</span>
             <button type="button" id="btn-exportar-json" class="btn-discreto" hidden>

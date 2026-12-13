@@ -1,6 +1,7 @@
 export class SincronizadorLotofacil {
+    // Tempo máximo de espera (5 segundos) antes de cancelar uma requisição lenta.
     timeoutMs = 5000;
-    // Lista de APIs públicas com CORS liberado (se a primeira falhar, tenta a segunda)
+    // Lista ordenada de APIs públicas com CORS liberado (se a primeira falhar, tenta a segunda).
     provedores = [
         {
             urlUltimo: 'https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest',
@@ -11,26 +12,28 @@ export class SincronizadorLotofacil {
             urlPorNumero: (n) => `https://api.guidi.dev.br/loteria/lotofacil/${n}`
         }
     ];
+    // Recebe o número do último concurso local e baixa apenas os sorteios mais recentes.
     async buscarNovosConcursos(ultimoConcursoLocal) {
         const maisRecenteOnline = await this.obterUltimoConcursoOnline();
-        // Se não conseguiu acessar a internet ou não há novidade, retorna vazio
-        if (!maisRecenteOnline || maisRecenteOnline.concurso <= ultimoConcursoLocal) {
+        // Se a base local já estiver em dia com o último sorteio oficial, retorna lista vazia.
+        if (maisRecenteOnline.concurso <= ultimoConcursoLocal) {
             return [];
         }
         const novos = [];
-        // Busca sequencialmente apenas os concursos que faltam até o penúltimo
+        // Loop incremental: busca concurso por concurso do próximo faltante até o penúltimo.
         for (let num = ultimoConcursoLocal + 1; num < maisRecenteOnline.concurso; num++) {
             const sorteio = await this.obterConcursoEspecifico(num);
             if (sorteio) {
                 novos.push(sorteio);
             }
-            // Pequena pausa para evitar bloqueio por excesso de requisições
+            // Pequena pausa (120ms) para evitar bloqueio por excesso de requisições na API gratuita.
             await this.aguardar(120);
         }
-        // Adiciona o último concurso já obtido na primeira consulta
+        // Adiciona o último concurso já obtido na primeira consulta.
         novos.push(maisRecenteOnline);
         return novos;
     }
+    // Tenta buscar o último sorteio em cada provedor; se todos falharem, lança erro para sinalizar offline.
     async obterUltimoConcursoOnline() {
         for (const provedor of this.provedores) {
             try {
@@ -40,11 +43,12 @@ export class SincronizadorLotofacil {
                     return normalizado;
             }
             catch {
-                // Tenta o próximo provedor da lista
+                // Silencia a falha deste provedor e tenta o próximo da lista.
             }
         }
-        return null;
+        throw new Error('Nenhuma API pública de loterias respondeu.');
     }
+    // Busca um concurso específico pelo número tentando os provedores disponíveis.
     async obterConcursoEspecifico(numero) {
         for (const provedor of this.provedores) {
             try {
@@ -54,12 +58,12 @@ export class SincronizadorLotofacil {
                     return normalizado;
             }
             catch {
-                // Tenta o próximo provedor
+                // Passa para o próximo provedor.
             }
         }
         return null;
     }
-    // Padrão Adapter: converte diferentes formatos de API para o formato padrão do projeto
+    // PADRÃO ADAPTER: Traduz os diferentes formatos de JSON das APIs externas para o nosso contrato.
     normalizarResposta(bruto) {
         if (!bruto || typeof bruto !== 'object')
             return null;
@@ -71,17 +75,19 @@ export class SincronizadorLotofacil {
             : Array.isArray(obj.listaDezenas)
                 ? obj.listaDezenas
                 : [];
+        // Converte strings ("01") em números inteiros (1), valida faixa 1..25 e ordena crescente.
         const dezenas = listaBruta
             .map((d) => Number(d))
             .filter((n) => Number.isInteger(n) && n >= 1 && n <= 25)
             .sort((a, b) => a - b);
+        // Descarta registros incompletos ou corrompidos.
         if (!Number.isInteger(concurso) || concurso <= 0 || !data || dezenas.length !== 15) {
             return null;
         }
         return { concurso, data, dezenas };
     }
+    // Executa o fetch() com um cronômetro de segurança (AbortController).
     async fetchComTimeout(url) {
-        // AbortController cancela a requisição caso a API demore mais que o timeout
         const controlador = new AbortController();
         const temporizador = setTimeout(() => controlador.abort(), this.timeoutMs);
         try {
@@ -94,6 +100,7 @@ export class SincronizadorLotofacil {
             clearTimeout(temporizador);
         }
     }
+    // Converte setTimeout em Promise para permitir pausa assíncrona com 'await'.
     aguardar(ms) {
         return new Promise((resolve) => setTimeout(resolve, ms));
     }

@@ -1,0 +1,100 @@
+/* ==========================================================================
+   VOLANTE: Cartão Principal, Cabeçalho com Contador e Grade 5x5 Interativa
+   ========================================================================== */
+.cartao-jogo {
+    background-color: var(--cor-fundo-cartao);
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.cabecalho-volante {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.cabecalho-volante h2 {
+    font-size: 1.05rem;
+    color: var(--cor-texto-principal);
+}
+
+.acoes-volante {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.contador-volante {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-limpar {
+    background: none;
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.78rem;
+    color: var(--cor-texto-secundario);
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-limpar:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+/* Grade 5x5 das 25 dezenas */
+.grade-volante {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.55rem;
+    margin-bottom: 1.15rem;
+}
+
+.dezena {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 1.5px solid var(--cor-bola-borda);
+    background-color: var(--cor-bola-fundo);
+    color: var(--cor-texto-principal);
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.dezena:hover {
+    border-color: var(--cor-primaria);
+}
+
+.dezena:active {
+    transform: scale(0.94);
+}
+
+.dezena.selecionada {
+    background-color: var(--cor-bola-ativa-fundo);
+    border-color: var(--cor-bola-ativa-fundo);
+    color: var(--cor-bola-ativa-texto);
+}
+
+/* Ajustes para Tablet e Desktop */
+@media (min-width: 600px) {
+    .cartao-jogo {
+        padding: 1.75rem;
+    }
+
+    .grade-volante {
+        gap: 0.75rem;
+    }
+}

@@ -2,9 +2,14 @@ import { ConcursoLotofacil, ResultadoCarga, StatusSincronizacao } from './TiposL
 import { SincronizadorLotofacil } from './SincronizadorLotofacil.js';
 
 export class RepositorioLotofacil {
+    // Lista unificada e ordenada de todos os concursos carregados em memória.
     private concursos: ConcursoLotofacil[] = [];
     private readonly caminhoJson: string;
+
+    // Chave utilizada para salvar concursos novos no localStorage do navegador.
     private readonly chaveStorage = 'lotofacil_concursos_extras_v1';
+
+    // Composição: o Repositório utiliza o Sincronizador para buscar novidades online.
     private readonly sincronizador: SincronizadorLotofacil;
 
     constructor(caminhoJson: string = './data/lotofacil.json') {
@@ -12,15 +17,18 @@ export class RepositorioLotofacil {
         this.sincronizador = new SincronizadorLotofacil();
     }
 
+    // Orquestra o fluxo de dados: JSON físico -> cache local -> sincronização online.
     public async inicializar(): Promise<ResultadoCarga> {
-        // 1. Carrega o arquivo físico data/lotofacil.json
+        // 1. Carrega o arquivo estático data/lotofacil.json
         const baseArquivo = await this.carregarArquivoBase();
 
-        // 2. Mescla concursos que já estavam salvos no localStorage de acessos anteriores
+        // 2. Recupera concursos extras salvos no navegador em visitas anteriores
         const extrasStorage = this.lerCacheLocal();
+
+        // 3. Mescla tudo removendo duplicatas e ordenando pelo número do concurso
         this.concursos = this.mesclarEOrdenar(baseArquivo, extrasStorage);
 
-        // 3. Verifica online se existem sorteios mais recentes
+        // 4. Verifica online se há sorteios mais novos
         const ultimoLocal = this.getUltimoConcurso()?.concurso ?? 0;
         let status: StatusSincronizacao = 'atualizado';
         let novosAdicionados = 0;
@@ -35,6 +43,7 @@ export class RepositorioLotofacil {
                 status = 'sincronizado';
             }
         } catch {
+            // Se não houver internet ou as APIs estiverem fora do ar, trabalha com a base local
             status = 'offline';
         }
 
@@ -46,16 +55,18 @@ export class RepositorioLotofacil {
         };
     }
 
+    // Retorna o histórico completo de concursos para análise do Gerador.
     public getTodos(): ConcursoLotofacil[] {
         return this.concursos;
     }
 
+    // Retorna o sorteio mais recente da base.
     public getUltimoConcurso(): ConcursoLotofacil | null {
         if (this.concursos.length === 0) return null;
         return this.concursos[this.concursos.length - 1];
     }
 
-    // Opcional implementado: gera download do arquivo lotofacil.json completo atualizado
+    // Gera um arquivo lotofacil.json atualizado (base + novos) e dispara o download.
     public exportarJsonAtualizado(): void {
         const conteudoJson = JSON.stringify(this.concursos, null, 2);
         const blob = new Blob([conteudoJson], { type: 'application/json;charset=utf-8' });
@@ -88,7 +99,7 @@ export class RepositorioLotofacil {
         }
     }
 
-    // Salva no localStorage apenas os concursos além do arquivo base (economiza espaço)
+    // Guarda no localStorage apenas os concursos além do arquivo físico para economizar espaço.
     private salvarCacheLocal(baseArquivo: ConcursoLotofacil[]): void {
         const ultimoDoArquivo = baseArquivo.length > 0
             ? baseArquivo[baseArquivo.length - 1].concurso
@@ -99,15 +110,15 @@ export class RepositorioLotofacil {
         try {
             localStorage.setItem(this.chaveStorage, JSON.stringify(apenasExtras));
         } catch {
-            // Ignora caso o navegador esteja em modo privado com storage bloqueado
+            // Ignora falha caso o storage esteja bloqueado pelo navegador.
         }
     }
 
+    // Usa Map para garantir que cada número de concurso exista apenas uma vez na lista final.
     private mesclarEOrdenar(
         listaA: ConcursoLotofacil[],
         listaB: ConcursoLotofacil[]
     ): ConcursoLotofacil[] {
-        // Map evita duplicatas usando o número do concurso como chave única
         const mapa = new Map<number, ConcursoLotofacil>();
         for (const item of listaA) mapa.set(item.concurso, item);
         for (const item of listaB) mapa.set(item.concurso, item);
