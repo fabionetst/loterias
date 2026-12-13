@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador Lotofácil</title>
+    <title>Gerador Estatístico Lotofácil — Simulador e Análise</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header>
-        <h1>Lotofácil</h1>
-        <p>Gerador inteligente de combinações</p>
+        <span class="selo-topo">Simulador &amp; Análise Estatística</span>
+        <h1>Gerador Lotofácil</h1>
+        <p>Monte seu volante ou gere combinações inéditas com base no histórico oficial</p>
     </header>
 
     <main>
@@ -100,18 +101,45 @@
                 </div>
             </details>
 
-            <button type="button" id="btn-gerar">Gerar</button>
+            <button type="button" id="btn-gerar">Gerar Combinação</button>
 
+            <!-- Caixa de resultado com as dezenas selecionadas -->
             <div class="caixa-resultado">
-                <p><strong>Dezenas:</strong></p>
-                <p id="resultado-dezenas">Clique nas dezenas acima ou pressione Gerar.</p>
-                <p id="resumo-estatistico" class="resumo-estatistico"></p>
+                <p><strong>Dezenas selecionadas:</strong></p>
+                <p id="resultado-dezenas">Clique nos números acima ou pressione Gerar Combinação.</p>
             </div>
+
+            <!-- Painel dedicado de Diagnóstico Estatístico (aparece quando há dezenas marcadas) -->
+            <section id="painel-estatisticas" class="painel-estatisticas" aria-label="Análise estatística do jogo" hidden>
+                <div class="cabecalho-estatisticas">
+                    <h3>Diagnóstico do Jogo</h3>
+                </div>
+
+                <!-- Faixa de aviso principal com ícone, título e orientação clara -->
+                <div id="faixa-aviso" class="faixa-aviso" role="status" aria-live="polite">
+                    <span id="aviso-icone" class="aviso-icone" aria-hidden="true"></span>
+                    <div class="aviso-conteudo">
+                        <strong id="aviso-titulo" class="aviso-titulo"></strong>
+                        <p id="aviso-descricao" class="aviso-descricao"></p>
+                    </div>
+                </div>
+
+                <div id="grade-estatisticas" class="grade-estatisticas"></div>
+            </section>
         </section>
     </main>
 
     <footer>
-        <p>Gerador de combinações para Lotofácil.</p>
+        <!-- Bloco dedicado de Aviso Legal e Isenção de Responsabilidade -->
+        <aside class="aviso-legal" aria-label="Aviso legal">
+            <p>
+                <strong>Aviso Legal:</strong> Esta ferramenta tem caráter exclusivamente informativo, matemático e estatístico.
+                <strong>Não realizamos apostas</strong>, não comercializamos bilhetes e não possuímos qualquer vínculo com a
+                Caixa Econômica Federal. Loterias são jogos de azar e análises estatísticas não garantem premiação.
+                Jogue com responsabilidade (proibido para menores de 18 anos).
+            </p>
+        </aside>
+
         <p class="status-base">
             <span id="info-ultimo-concurso">Carregando base de concursos...</span>
             <button type="button" id="btn-exportar-json" class="btn-discreto" hidden>

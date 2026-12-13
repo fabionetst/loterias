@@ -1,18 +1,36 @@
 /* ==========================================================================
-   BASE: Variáveis de Tema, Reset, Estrutura Global, Rodapé e Responsividade
+   BASE: Paleta Refinada Lotofácil, Reset, Estrutura Global, Título e Aviso Legal
    ========================================================================== */
 :root {
-    --cor-primaria: #6c1d9e;
-    --cor-primaria-hover: #53147a;
+    --cor-primaria: #7e22ce;
+    --cor-primaria-escura: #581c87;
+    --cor-primaria-suave: #f3e8ff;
+    --cor-primaria-borda: #d8b4fe;
+    --cor-destaque-ouro: #d97706;
+
+    --cor-sucesso: #15803d;
+    --cor-sucesso-fundo: #f0fdf4;
+    --cor-sucesso-borda: #86efac;
+
+    --cor-aviso: #b45309;
+    --cor-aviso-fundo: #fffbeb;
+    --cor-aviso-borda: #fcd34d;
+
     --cor-alerta: #dc2626;
-    --cor-fundo-pagina: #f3f4f6;
+    --cor-alerta-fundo: #fef2f2;
+    --cor-alerta-borda: #fca5a5;
+
+    --cor-fundo-pagina: #f5f3ff;
+    --cor-fundo-suave: #faf8ff;
     --cor-fundo-cartao: #ffffff;
-    --cor-borda-cartao: #d1d5db;
-    --cor-texto-principal: #1f2937;
-    --cor-texto-secundario: #6b7280;
-    --cor-bola-fundo: #ffffff;
-    --cor-bola-borda: #6b7280;
-    --cor-bola-ativa-fundo: #6c1d9e;
+    --cor-borda-cartao: #e9d5ff;
+
+    --cor-texto-principal: #1e1b4b;
+    --cor-texto-secundario: #64748b;
+
+    --cor-bola-fundo: #faf8ff;
+    --cor-bola-borda: #c4b5fd;
+    --cor-bola-ativa-fundo: #7e22ce;
     --cor-bola-ativa-texto: #ffffff;
 }
 
@@ -24,10 +42,10 @@
 
 body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--cor-fundo-pagina);
+    background: linear-gradient(180deg, #ede9fe 0%, var(--cor-fundo-pagina) 280px);
     color: var(--cor-texto-principal);
     line-height: 1.5;
-    padding: 1rem;
+    padding: 1.25rem 1rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -39,56 +57,106 @@ header, main, footer {
     max-width: 440px;
 }
 
+/* ==========================================================================
+   CABEÇALHO E TÍTULO PRINCIPAL
+   ========================================================================== */
 header {
     text-align: center;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.4rem;
+}
+
+.selo-topo {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cor-primaria);
+    background-color: var(--cor-fundo-cartao);
+    border: 1px solid var(--cor-primaria-borda);
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.45rem;
+    box-shadow: 0 2px 6px rgba(126, 34, 206, 0.08);
 }
 
 header h1 {
-    color: var(--cor-primaria);
-    font-size: 1.75rem;
-    font-weight: 800;
+    background: linear-gradient(135deg, var(--cor-primaria-escura) 10%, var(--cor-primaria) 90%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.1rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
 }
 
 header p {
     color: var(--cor-texto-secundario);
     font-size: 0.9rem;
+    font-weight: 500;
+    margin-top: 0.3rem;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
-/* Rodapé discreto com status da base e botão de exportação */
+/* ==========================================================================
+   RODAPÉ E AVISO LEGAL
+   ========================================================================== */
 footer {
-    margin-top: 1.25rem;
-    font-size: 0.875rem;
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
     color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+.aviso-legal {
+    background-color: var(--cor-fundo-cartao);
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    text-align: left;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--cor-texto-secundario);
+    box-shadow: 0 2px 8px rgba(88, 28, 135, 0.04);
+}
+
+.aviso-legal strong {
+    color: var(--cor-texto-principal);
 }
 
 .status-base {
     margin-top: 0.35rem;
-    font-size: 0.8125rem;
+    font-size: 0.8rem;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 0.5rem;
 }
 
 .btn-discreto {
-    background: none;
-    border: 1px solid var(--cor-borda-cartao);
-    border-radius: 4px;
-    padding: 0.15rem 0.5rem;
+    background-color: var(--cor-fundo-cartao);
+    border: 1px solid var(--cor-primaria-borda);
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
     font-size: 0.75rem;
-    color: var(--cor-texto-secundario);
+    font-weight: 600;
+    color: var(--cor-primaria);
     cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-discreto:hover {
-    border-color: var(--cor-primaria);
-    color: var(--cor-primaria);
+    background-color: var(--cor-primaria-suave);
 }
 
 .versao {
     margin-top: 0.35rem;
     font-weight: 700;
+    color: var(--cor-primaria-escura);
 }
 
 /* Ajustes para Tablet e Desktop (telas maiores que 600px) */

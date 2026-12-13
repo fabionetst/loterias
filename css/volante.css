@@ -4,9 +4,9 @@
 .cartao-jogo {
     background-color: var(--cor-fundo-cartao);
     border: 1px solid var(--cor-borda-cartao);
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 1.25rem;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 10px 25px -5px rgba(88, 28, 135, 0.08), 0 4px 10px -6px rgba(88, 28, 135, 0.05);
 }
 
 .cabecalho-volante {
@@ -18,6 +18,7 @@
 
 .cabecalho-volante h2 {
     font-size: 1.05rem;
+    font-weight: 800;
     color: var(--cor-texto-principal);
 }
 
@@ -28,26 +29,32 @@
 }
 
 .contador-volante {
-    font-size: 0.85rem;
-    font-weight: 700;
+    font-size: 0.82rem;
+    font-weight: 800;
     color: var(--cor-primaria);
+    background-color: var(--cor-primaria-suave);
+    border: 1px solid var(--cor-primaria-borda);
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
     font-variant-numeric: tabular-nums;
 }
 
 .btn-limpar {
-    background: none;
+    background-color: var(--cor-fundo-cartao);
     border: 1px solid var(--cor-borda-cartao);
     border-radius: 6px;
-    padding: 0.2rem 0.55rem;
+    padding: 0.2rem 0.6rem;
     font-size: 0.78rem;
+    font-weight: 600;
     color: var(--cor-texto-secundario);
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .btn-limpar:hover {
     border-color: var(--cor-primaria);
     color: var(--cor-primaria);
+    background-color: var(--cor-fundo-suave);
 }
 
 /* Grade 5x5 das 25 dezenas */
@@ -71,11 +78,12 @@
     justify-content: center;
     cursor: pointer;
     user-select: none;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
 
 .dezena:hover {
     border-color: var(--cor-primaria);
+    background-color: var(--cor-primaria-suave);
 }
 
 .dezena:active {
@@ -83,9 +91,10 @@
 }
 
 .dezena.selecionada {
-    background-color: var(--cor-bola-ativa-fundo);
-    border-color: var(--cor-bola-ativa-fundo);
+    background: linear-gradient(145deg, var(--cor-primaria), var(--cor-primaria-escura));
+    border-color: var(--cor-primaria-escura);
     color: var(--cor-bola-ativa-texto);
+    box-shadow: 0 3px 8px rgba(126, 34, 206, 0.32);
 }
 
 /* Ajustes para Tablet e Desktop */

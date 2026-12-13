@@ -1,20 +1,20 @@
 /* ==========================================================================
-   CONTROLES: Painel de Filtros, Botão Gerar e Exibição do Resultado
+   CONTROLES: Painel de Filtros, Botão Gerar, Resultado e Diagnóstico Visual
    ========================================================================== */
 
 /* Painel retrátil de chaves dos filtros */
 .painel-filtros {
     margin-bottom: 1rem;
     border: 1px solid var(--cor-borda-cartao);
-    border-radius: 8px;
-    padding: 0.65rem 0.85rem;
-    background-color: var(--cor-fundo-pagina);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    background-color: var(--cor-fundo-suave);
 }
 
 .painel-filtros summary {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9rem;
-    color: var(--cor-texto-principal);
+    color: var(--cor-primaria-escura);
     cursor: pointer;
     user-select: none;
 }
@@ -48,40 +48,48 @@
     cursor: pointer;
 }
 
-/* Botão principal de ação */
+/* Botão principal de ação com gradiente roxo e sombra suave */
 #btn-gerar {
     width: 100%;
-    padding: 0.85rem;
-    background-color: var(--cor-primaria);
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-escura));
     color: #ffffff;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(126, 34, 206, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 #btn-gerar:hover {
-    background-color: var(--cor-primaria-hover);
+    filter: brightness(1.08);
+    box-shadow: 0 6px 16px rgba(126, 34, 206, 0.35);
 }
 
-/* Caixa com as dezenas geradas e estatísticas */
+#btn-gerar:active {
+    transform: scale(0.99);
+}
+
+/* Caixa com as dezenas geradas/escolhidas */
 .caixa-resultado {
     margin-top: 1rem;
-    padding: 0.85rem;
-    border-radius: 8px;
-    background-color: var(--cor-fundo-pagina);
+    padding: 0.9rem;
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 10px;
+    background-color: var(--cor-fundo-suave);
     font-size: 0.95rem;
 }
 
 #resultado-dezenas {
-    margin-top: 0.5rem;
+    margin-top: 0.55rem;
     font-weight: 600;
-    color: var(--cor-texto-principal);
+    color: var(--cor-texto-secundario);
 }
 
-/* Grade simétrica 5x3 para exibir as 15 dezenas geradas */
+/* Grade simétrica 5x3 para exibir as 15 dezenas */
 .grade-resultado {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -90,29 +98,123 @@
 
 .dezena-resultado {
     background-color: var(--cor-fundo-cartao);
-    border: 1px solid var(--cor-borda-cartao);
-    border-radius: 6px;
-    padding: 0.35rem 0;
+    border: 1px solid var(--cor-primaria-borda);
+    border-radius: 8px;
+    padding: 0.38rem 0;
     text-align: center;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
     color: var(--cor-primaria);
+    box-shadow: 0 1px 2px rgba(88, 28, 135, 0.05);
 }
 
-/* Área do resumo estatístico com itens flexíveis */
-.resumo-estatistico {
-    margin-top: 0.65rem;
-    font-size: 0.8rem;
-    color: var(--cor-texto-secundario);
+/* ==========================================================================
+   PAINEL DE DIAGNÓSTICO ESTATÍSTICO (Cartões detalhados e semáforo)
+   ========================================================================== */
+.painel-estatisticas {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--cor-borda-cartao);
+}
+
+.cabecalho-estatisticas {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-    gap: 0.25rem 0.35rem;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
-/* Destaque em vermelho quando o jogo completo (15 dezenas) tem algum indicador fora do padrão */
-.stat-alerta {
-    color: var(--cor-alerta);
+.cabecalho-estatisticas h3 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--cor-texto-principal);
+}
+
+/* Selo de resumo geral no topo do painel */
+.badge-veredito {
+    font-size: 0.75rem;
     font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--cor-primaria-suave);
+    color: var(--cor-primaria);
+    border: 1px solid var(--cor-primaria-borda);
+}
+
+.badge-veredito.veredito-otimo {
+    background-color: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso);
+    border-color: var(--cor-sucesso-borda);
+}
+
+.badge-veredito.veredito-atencao {
+    background-color: var(--cor-aviso-fundo);
+    color: var(--cor-aviso);
+    border-color: var(--cor-aviso-borda);
+}
+
+.badge-veredito.veredito-critico {
+    background-color: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+    border-color: var(--cor-alerta-borda);
+}
+
+/* Grade de 2 colunas com os cartões individuais de cada métrica */
+.grade-estatisticas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+}
+
+.card-stat {
+    background-color: var(--cor-fundo-suave);
+    border: 1px solid var(--cor-borda-cartao);
+    border-radius: 10px;
+    padding: 0.55rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-titulo {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+}
+
+.stat-valor {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--cor-texto-principal);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-ideal {
+    font-size: 0.7rem;
+    color: var(--cor-texto-secundario);
+}
+
+/* Estado Aprovado (quando completa 15 dezenas e o critério está dentro da faixa) */
+.card-stat.stat-ok {
+    background-color: var(--cor-sucesso-fundo);
+    border-color: var(--cor-sucesso-borda);
+}
+
+.card-stat.stat-ok .stat-valor {
+    color: var(--cor-sucesso);
+}
+
+/* Estado Fora do Padrão (quando completa 15 dezenas e o critério foge da faixa ideal) */
+.card-stat.stat-alerta {
+    background-color: var(--cor-alerta-fundo);
+    border-color: var(--cor-alerta-borda);
+}
+
+.card-stat.stat-alerta .stat-titulo,
+.card-stat.stat-alerta .stat-valor,
+.card-stat.stat-alerta .stat-ideal {
+    color: var(--cor-alerta);
 }
