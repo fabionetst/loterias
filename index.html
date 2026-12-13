@@ -7,9 +7,8 @@
     <title>Gerador Estatístico Lotofácil — Simulador e Análise</title>
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Cloudflare Web Analytics (Substitua COLE_SEU_TOKEN_AQUI pelo token gerado no painel do Cloudflare) -->
-    <!-- Cloudflare Web Analytics -->
-    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bbb9442a79b4909ba3481413d7a500c"}'></script><!-- End Cloudflare Web Analytics -->
+    <!-- Cloudflare Web Analytics (Substitua COLE_SEU_TOKEN_AQUI pelo seu token) -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "COLE_SEU_TOKEN_AQUI"}'></script>
 </head>
 <body>
     <header>
@@ -114,13 +113,12 @@
                 <p id="resultado-dezenas">Clique nos números acima ou pressione Gerar Combinação.</p>
             </div>
 
-            <!-- Painel dedicado de Diagnóstico Estatístico (aparece quando há dezenas marcadas) -->
+            <!-- Painel dedicado de Diagnóstico Estatístico -->
             <section id="painel-estatisticas" class="painel-estatisticas" aria-label="Análise estatística do jogo" hidden>
                 <div class="cabecalho-estatisticas">
                     <h3>Diagnóstico do Jogo</h3>
                 </div>
 
-                <!-- Faixa de aviso principal com ícone, título e orientação clara -->
                 <div id="faixa-aviso" class="faixa-aviso" role="status" aria-live="polite">
                     <span id="aviso-icone" class="aviso-icone" aria-hidden="true"></span>
                     <div class="aviso-conteudo">
@@ -135,6 +133,13 @@
     </main>
 
     <footer>
+        <!-- Botão de apoio voluntário via PIX -->
+        <div class="area-apoio">
+            <button type="button" id="btn-abrir-pix" class="btn-apoio-pix">
+                ☕ Gostou da ferramenta? Apoie via PIX
+            </button>
+        </div>
+
         <!-- Bloco dedicado de Aviso Legal e Isenção de Responsabilidade -->
         <aside class="aviso-legal" aria-label="Aviso legal">
             <p>
@@ -153,6 +158,33 @@
         </p>
         <p class="versao">Versão 1.0</p>
     </footer>
+
+    <!-- Janela Modal Nativa para Apoio via PIX -->
+    <dialog id="modal-pix" class="modal-pix" aria-labelledby="titulo-modal-pix">
+        <div class="modal-pix-conteudo">
+            <div class="modal-pix-cabecalho">
+                <h3 id="titulo-modal-pix">Apoiar o Projeto via PIX</h3>
+                <button type="button" id="btn-fechar-pix" class="btn-fechar-modal" aria-label="Fechar janela">✕</button>
+            </div>
+
+            <p class="modal-pix-texto">
+                Esta ferramenta é 100% gratuita e sem anúncios invasivos. Se ela te ajudou a montar seus jogos, qualquer contribuição ajuda a mantê-la no ar!
+            </p>
+
+            <!-- Opcional: salve a imagem do QR Code do seu banco e descomente a linha abaixo -->
+            <img src="qrcode.png" alt="QR Code PIX para apoio" class="qr-code-pix">
+
+            <div class="caixa-chave-pix">
+                <span class="label-chave-pix">Chave PIX (Aleatória):</span>
+                <code id="chave-pix-texto" class="codigo-chave-pix">4622b3ac-deeb-400b-9d6d-da94622b3ac0b2ff7c2d</code>
+            </div>
+
+            <button type="button" id="btn-copiar-pix" class="btn-copiar-pix">
+                Copiar chave PIX
+            </button>
+            <p id="feedback-copia-pix" class="feedback-copia-pix" role="status" aria-live="polite"></p>
+        </div>
+    </dialog>
 
     <script type="module" src="js/AppLotofacil.js"></script>
 </body>

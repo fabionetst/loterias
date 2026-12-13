@@ -1,9 +1,7 @@
 import { RepositorioLotofacil } from './RepositorioLotofacil.js';
 import { GeradorLotofacil } from './GeradorLotofacil.js';
 class AppLotofacil {
-    // Limite máximo de dezenas marcáveis manualmente no volante
     limiteSelecao = 15;
-    // Guarda as dezenas atualmente marcadas no volante (seja por clique manual ou pelo botão Gerar)
     selecionadas = new Set();
     // Elementos principais do volante, contador, resultado e status no rodapé
     botoesDezena;
@@ -13,10 +11,20 @@ class AppLotofacil {
     textoResultado;
     infoUltimoConcurso;
     btnExportarJson;
-    // Elementos do novo Painel de Diagnóstico Estatístico
+    // Elementos do Painel de Diagnóstico Estatístico
     painelEstatisticas;
-    badgeVeredito;
+    faixaAviso;
+    avisoIcone;
+    avisoTitulo;
+    avisoDescricao;
     gradeEstatisticas;
+    // Elementos da Janela Modal de Apoio via PIX
+    btnAbrirPix;
+    modalPix;
+    btnFecharPix;
+    chavePixTexto;
+    btnCopiarPix;
+    feedbackCopiaPix;
     // Chave mestre e chaves individuais dos filtros
     chkMarcarTodos;
     chkParImpar;
@@ -28,7 +36,6 @@ class AppLotofacil {
     chkMultiplos3;
     chkQuentes;
     chkAtrasadas;
-    // Controle de acesso restrito para exibição do botão de exportar JSON
     chaveAdmin = 'lotofacil_modo_admin';
     tokenAdmin = 'admin2026';
     repositorio;
@@ -42,8 +49,17 @@ class AppLotofacil {
         this.infoUltimoConcurso = document.getElementById('info-ultimo-concurso');
         this.btnExportarJson = document.getElementById('btn-exportar-json');
         this.painelEstatisticas = document.getElementById('painel-estatisticas');
-        this.badgeVeredito = document.getElementById('badge-veredito');
+        this.faixaAviso = document.getElementById('faixa-aviso');
+        this.avisoIcone = document.getElementById('aviso-icone');
+        this.avisoTitulo = document.getElementById('aviso-titulo');
+        this.avisoDescricao = document.getElementById('aviso-descricao');
         this.gradeEstatisticas = document.getElementById('grade-estatisticas');
+        this.btnAbrirPix = document.getElementById('btn-abrir-pix');
+        this.modalPix = document.getElementById('modal-pix');
+        this.btnFecharPix = document.getElementById('btn-fechar-pix');
+        this.chavePixTexto = document.getElementById('chave-pix-texto');
+        this.btnCopiarPix = document.getElementById('btn-copiar-pix');
+        this.feedbackCopiaPix = document.getElementById('feedback-copia-pix');
         this.chkMarcarTodos = document.getElementById('filtro-marcar-todos');
         this.chkParImpar = document.getElementById('filtro-par-impar');
         this.chkRepetidas = document.getElementById('filtro-repetidas');
@@ -75,6 +91,7 @@ class AppLotofacil {
     registrarEventos() {
         this.registrarEventosVolante();
         this.registrarEventosFiltros();
+        this.registrarEventosModalPix();
         this.btnGerar.addEventListener('click', () => {
             const filtrosAtivos = this.lerConfiguracaoFiltros();
             const resultado = this.gerador.gerar(this.repositorio.getTodos(), filtrosAtivos);
@@ -91,6 +108,34 @@ class AppLotofacil {
         });
         this.btnExportarJson.addEventListener('click', () => {
             this.repositorio.exportarJsonAtualizado();
+        });
+    }
+    // Controla abertura, fechamento e cópia da chave PIX com 1 clique
+    registrarEventosModalPix() {
+        this.btnAbrirPix.addEventListener('click', () => {
+            this.feedbackCopiaPix.textContent = '';
+            this.modalPix.showModal();
+        });
+        this.btnFecharPix.addEventListener('click', () => {
+            this.modalPix.close();
+        });
+        // Fecha o modal ao clicar no fundo escuro fora da caixa
+        this.modalPix.addEventListener('click', (evento) => {
+            if (evento.target === this.modalPix) {
+                this.modalPix.close();
+            }
+        });
+        this.btnCopiarPix.addEventListener('click', async () => {
+            const chave = (this.chavePixTexto.textContent ?? '').trim();
+            if (!chave)
+                return;
+            try {
+                await navigator.clipboard.writeText(chave);
+                this.feedbackCopiaPix.textContent = '✅ Chave PIX copiada! Obrigado pelo apoio.';
+            }
+            catch {
+                this.feedbackCopiaPix.textContent = 'Selecione e copie a chave acima manualmente.';
+            }
         });
     }
     registrarEventosVolante() {
@@ -113,7 +158,7 @@ class AppLotofacil {
             this.selecionadas.clear();
             this.sincronizarVisualVolante();
             this.textoResultado.classList.remove('grade-resultado');
-            this.textoResultado.textContent = 'Clique nas dezenas acima ou pressione Gerar.';
+            this.textoResultado.textContent = 'Clique nos números acima ou pressione Gerar Combinação.';
             this.painelEstatisticas.hidden = true;
         });
     }
@@ -121,7 +166,7 @@ class AppLotofacil {
         this.sincronizarVisualVolante();
         if (this.selecionadas.size === 0) {
             this.textoResultado.classList.remove('grade-resultado');
-            this.textoResultado.textContent = 'Clique nas dezenas acima ou pressione Gerar.';
+            this.textoResultado.textContent = 'Clique nos números acima ou pressione Gerar Combinação.';
             this.painelEstatisticas.hidden = true;
             return;
         }
@@ -198,7 +243,6 @@ class AppLotofacil {
             `Base: Concurso ${ultimo.concurso} (${ultimo.data})${sufixoStatus}`;
         this.btnExportarJson.hidden = !this.isAdmin();
     }
-    // Avalia se um critério está aprovado, fora do padrão ou ainda em seleção (neutro)
     avaliarCriterio(jogoCompleto, condicaoOk) {
         if (!jogoCompleto)
             return 'neutro';
@@ -217,11 +261,9 @@ class AppLotofacil {
             this.painelEstatisticas.hidden = true;
             return;
         }
-        // Exibe o Painel de Diagnóstico Estatístico
         this.painelEstatisticas.hidden = false;
         const jogoCompleto = dezenas.length === this.limiteSelecao;
         const temHistorico = this.repositorio.getTodos().length > 0;
-        // Monta os 8 cartões explicativos com nome completo, valor calculado e faixa ideal
         const cartoes = [
             {
                 titulo: 'Ímpares / Pares',
@@ -278,9 +320,7 @@ class AppLotofacil {
                 status: this.avaliarCriterio(jogoCompleto, !stats.jaFez15Pontos)
             }
         ];
-        // Atualiza o selo de veredito geral no cabeçalho do painel
-        this.atualizarSeloVeredito(jogoCompleto, stats.jaFez15Pontos, cartoes);
-        // Renderiza os 8 cartões na grade 2x4
+        this.atualizarFaixaAviso(jogoCompleto, stats.jaFez15Pontos, cartoes);
         this.gradeEstatisticas.innerHTML = '';
         cartoes.forEach((cartao) => {
             const divCard = document.createElement('div');
@@ -297,27 +337,39 @@ class AppLotofacil {
             this.gradeEstatisticas.appendChild(divCard);
         });
     }
-    // Define o texto e a cor do veredito geral do jogo no topo do painel
-    atualizarSeloVeredito(jogoCompleto, jaFez15Pontos, cartoes) {
-        this.badgeVeredito.className = 'badge-veredito';
+    atualizarFaixaAviso(jogoCompleto, jaFez15Pontos, cartoes) {
+        this.faixaAviso.className = 'faixa-aviso';
         if (!jogoCompleto) {
             const faltam = this.limiteSelecao - this.selecionadas.size;
-            this.badgeVeredito.textContent = `Falta${faltam > 1 ? 'm' : ''} ${faltam}`;
+            this.avisoIcone.textContent = '🎯';
+            this.avisoTitulo.textContent =
+                `Selecione mais ${faltam} dezena${faltam > 1 ? 's' : ''}`;
+            this.avisoDescricao.textContent =
+                'Complete as 15 dezenas no volante para validar todas as estatísticas.';
             return;
         }
         const totalAlertas = cartoes.filter((c) => c.status === 'alerta').length;
         if (jaFez15Pontos) {
-            this.badgeVeredito.textContent = 'Já fez 15 pts';
-            this.badgeVeredito.classList.add('veredito-critico');
+            this.faixaAviso.classList.add('aviso-critico');
+            this.avisoIcone.textContent = '🚨';
+            this.avisoTitulo.textContent = 'Combinação já premiada com 15 pontos!';
+            this.avisoDescricao.textContent =
+                'Esse jogo exato já saiu no passado. Troque pelo menos 1 dezena para tornar o bilhete inédito.';
         }
         else if (totalAlertas === 0) {
-            this.badgeVeredito.textContent = 'Padrão excelente';
-            this.badgeVeredito.classList.add('veredito-otimo');
+            this.faixaAviso.classList.add('aviso-otimo');
+            this.avisoIcone.textContent = '✅';
+            this.avisoTitulo.textContent = 'Excelente! Combinação equilibrada';
+            this.avisoDescricao.textContent =
+                'Todos os 8 critérios estatísticos estão dentro das faixas mais frequentes e o jogo é inédito.';
         }
         else {
-            this.badgeVeredito.textContent =
-                `${totalAlertas} fora do padrão`;
-            this.badgeVeredito.classList.add('veredito-atencao');
+            this.faixaAviso.classList.add('aviso-atencao');
+            this.avisoIcone.textContent = '⚠️';
+            this.avisoTitulo.textContent =
+                `Atenção: ${totalAlertas} indicador${totalAlertas > 1 ? 'es' : ''} fora do padrão`;
+            this.avisoDescricao.textContent =
+                'Os cartões em vermelho fogem da tendência histórica. Ajuste as dezenas no volante se desejar.';
         }
     }
 }

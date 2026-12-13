@@ -6,7 +6,6 @@ import {
     ResultadoCarga
 } from './TiposLotofacil.js';
 
-// Define a estrutura visual de cada cartão do Painel de Diagnóstico Estatístico
 interface CartaoEstatisticoVisual {
     titulo: string;
     valor: string;
@@ -15,10 +14,7 @@ interface CartaoEstatisticoVisual {
 }
 
 class AppLotofacil {
-    // Limite máximo de dezenas marcáveis manualmente no volante
     private readonly limiteSelecao = 15;
-
-    // Guarda as dezenas atualmente marcadas no volante (seja por clique manual ou pelo botão Gerar)
     private readonly selecionadas = new Set<number>();
 
     // Elementos principais do volante, contador, resultado e status no rodapé
@@ -30,10 +26,21 @@ class AppLotofacil {
     private readonly infoUltimoConcurso: HTMLSpanElement;
     private readonly btnExportarJson: HTMLButtonElement;
 
-    // Elementos do novo Painel de Diagnóstico Estatístico
+    // Elementos do Painel de Diagnóstico Estatístico
     private readonly painelEstatisticas: HTMLElement;
-    private readonly badgeVeredito: HTMLSpanElement;
+    private readonly faixaAviso: HTMLDivElement;
+    private readonly avisoIcone: HTMLSpanElement;
+    private readonly avisoTitulo: HTMLElement;
+    private readonly avisoDescricao: HTMLParagraphElement;
     private readonly gradeEstatisticas: HTMLDivElement;
+
+    // Elementos da Janela Modal de Apoio via PIX
+    private readonly btnAbrirPix: HTMLButtonElement;
+    private readonly modalPix: HTMLDialogElement;
+    private readonly btnFecharPix: HTMLButtonElement;
+    private readonly chavePixTexto: HTMLElement;
+    private readonly btnCopiarPix: HTMLButtonElement;
+    private readonly feedbackCopiaPix: HTMLParagraphElement;
 
     // Chave mestre e chaves individuais dos filtros
     private readonly chkMarcarTodos: HTMLInputElement;
@@ -47,7 +54,6 @@ class AppLotofacil {
     private readonly chkQuentes: HTMLInputElement;
     private readonly chkAtrasadas: HTMLInputElement;
 
-    // Controle de acesso restrito para exibição do botão de exportar JSON
     private readonly chaveAdmin = 'lotofacil_modo_admin';
     private readonly tokenAdmin = 'admin2026';
 
@@ -64,8 +70,18 @@ class AppLotofacil {
         this.btnExportarJson = document.getElementById('btn-exportar-json') as HTMLButtonElement;
 
         this.painelEstatisticas = document.getElementById('painel-estatisticas') as HTMLElement;
-        this.badgeVeredito = document.getElementById('badge-veredito') as HTMLSpanElement;
+        this.faixaAviso = document.getElementById('faixa-aviso') as HTMLDivElement;
+        this.avisoIcone = document.getElementById('aviso-icone') as HTMLSpanElement;
+        this.avisoTitulo = document.getElementById('aviso-titulo') as HTMLElement;
+        this.avisoDescricao = document.getElementById('aviso-descricao') as HTMLParagraphElement;
         this.gradeEstatisticas = document.getElementById('grade-estatisticas') as HTMLDivElement;
+
+        this.btnAbrirPix = document.getElementById('btn-abrir-pix') as HTMLButtonElement;
+        this.modalPix = document.getElementById('modal-pix') as HTMLDialogElement;
+        this.btnFecharPix = document.getElementById('btn-fechar-pix') as HTMLButtonElement;
+        this.chavePixTexto = document.getElementById('chave-pix-texto') as HTMLElement;
+        this.btnCopiarPix = document.getElementById('btn-copiar-pix') as HTMLButtonElement;
+        this.feedbackCopiaPix = document.getElementById('feedback-copia-pix') as HTMLParagraphElement;
 
         this.chkMarcarTodos = document.getElementById('filtro-marcar-todos') as HTMLInputElement;
         this.chkParImpar = document.getElementById('filtro-par-impar') as HTMLInputElement;
@@ -103,6 +119,7 @@ class AppLotofacil {
     private registrarEventos(): void {
         this.registrarEventosVolante();
         this.registrarEventosFiltros();
+        this.registrarEventosModalPix();
 
         this.btnGerar.addEventListener('click', () => {
             const filtrosAtivos = this.lerConfiguracaoFiltros();
@@ -124,6 +141,37 @@ class AppLotofacil {
 
         this.btnExportarJson.addEventListener('click', () => {
             this.repositorio.exportarJsonAtualizado();
+        });
+    }
+
+    // Controla abertura, fechamento e cópia da chave PIX com 1 clique
+    private registrarEventosModalPix(): void {
+        this.btnAbrirPix.addEventListener('click', () => {
+            this.feedbackCopiaPix.textContent = '';
+            this.modalPix.showModal();
+        });
+
+        this.btnFecharPix.addEventListener('click', () => {
+            this.modalPix.close();
+        });
+
+        // Fecha o modal ao clicar no fundo escuro fora da caixa
+        this.modalPix.addEventListener('click', (evento) => {
+            if (evento.target === this.modalPix) {
+                this.modalPix.close();
+            }
+        });
+
+        this.btnCopiarPix.addEventListener('click', async () => {
+            const chave = (this.chavePixTexto.textContent ?? '').trim();
+            if (!chave) return;
+
+            try {
+                await navigator.clipboard.writeText(chave);
+                this.feedbackCopiaPix.textContent = '✅ Chave PIX copiada! Obrigado pelo apoio.';
+            } catch {
+                this.feedbackCopiaPix.textContent = 'Selecione e copie a chave acima manualmente.';
+            }
         });
     }
 
@@ -149,7 +197,7 @@ class AppLotofacil {
             this.selecionadas.clear();
             this.sincronizarVisualVolante();
             this.textoResultado.classList.remove('grade-resultado');
-            this.textoResultado.textContent = 'Clique nas dezenas acima ou pressione Gerar.';
+            this.textoResultado.textContent = 'Clique nos números acima ou pressione Gerar Combinação.';
             this.painelEstatisticas.hidden = true;
         });
     }
@@ -159,7 +207,7 @@ class AppLotofacil {
 
         if (this.selecionadas.size === 0) {
             this.textoResultado.classList.remove('grade-resultado');
-            this.textoResultado.textContent = 'Clique nas dezenas acima ou pressione Gerar.';
+            this.textoResultado.textContent = 'Clique nos números acima ou pressione Gerar Combinação.';
             this.painelEstatisticas.hidden = true;
             return;
         }
@@ -253,7 +301,6 @@ class AppLotofacil {
         this.btnExportarJson.hidden = !this.isAdmin();
     }
 
-    // Avalia se um critério está aprovado, fora do padrão ou ainda em seleção (neutro)
     private avaliarCriterio(jogoCompleto: boolean, condicaoOk: boolean): 'neutro' | 'ok' | 'alerta' {
         if (!jogoCompleto) return 'neutro';
         return condicaoOk ? 'ok' : 'alerta';
@@ -275,13 +322,11 @@ class AppLotofacil {
             return;
         }
 
-        // Exibe o Painel de Diagnóstico Estatístico
         this.painelEstatisticas.hidden = false;
 
         const jogoCompleto = dezenas.length === this.limiteSelecao;
         const temHistorico = this.repositorio.getTodos().length > 0;
 
-        // Monta os 8 cartões explicativos com nome completo, valor calculado e faixa ideal
         const cartoes: CartaoEstatisticoVisual[] = [
             {
                 titulo: 'Ímpares / Pares',
@@ -339,10 +384,8 @@ class AppLotofacil {
             }
         ];
 
-        // Atualiza o selo de veredito geral no cabeçalho do painel
-        this.atualizarSeloVeredito(jogoCompleto, stats.jaFez15Pontos, cartoes);
+        this.atualizarFaixaAviso(jogoCompleto, stats.jaFez15Pontos, cartoes);
 
-        // Renderiza os 8 cartões na grade 2x4
         this.gradeEstatisticas.innerHTML = '';
         cartoes.forEach((cartao) => {
             const divCard = document.createElement('div');
@@ -361,32 +404,44 @@ class AppLotofacil {
         });
     }
 
-    // Define o texto e a cor do veredito geral do jogo no topo do painel
-    private atualizarSeloVeredito(
+    private atualizarFaixaAviso(
         jogoCompleto: boolean,
         jaFez15Pontos: boolean,
         cartoes: CartaoEstatisticoVisual[]
     ): void {
-        this.badgeVeredito.className = 'badge-veredito';
+        this.faixaAviso.className = 'faixa-aviso';
 
         if (!jogoCompleto) {
             const faltam = this.limiteSelecao - this.selecionadas.size;
-            this.badgeVeredito.textContent = `Falta${faltam > 1 ? 'm' : ''} ${faltam}`;
+            this.avisoIcone.textContent = '🎯';
+            this.avisoTitulo.textContent =
+                `Selecione mais ${faltam} dezena${faltam > 1 ? 's' : ''}`;
+            this.avisoDescricao.textContent =
+                'Complete as 15 dezenas no volante para validar todas as estatísticas.';
             return;
         }
 
         const totalAlertas = cartoes.filter((c) => c.status === 'alerta').length;
 
         if (jaFez15Pontos) {
-            this.badgeVeredito.textContent = 'Já fez 15 pts';
-            this.badgeVeredito.classList.add('veredito-critico');
+            this.faixaAviso.classList.add('aviso-critico');
+            this.avisoIcone.textContent = '🚨';
+            this.avisoTitulo.textContent = 'Combinação já premiada com 15 pontos!';
+            this.avisoDescricao.textContent =
+                'Esse jogo exato já saiu no passado. Troque pelo menos 1 dezena para tornar o bilhete inédito.';
         } else if (totalAlertas === 0) {
-            this.badgeVeredito.textContent = 'Padrão excelente';
-            this.badgeVeredito.classList.add('veredito-otimo');
+            this.faixaAviso.classList.add('aviso-otimo');
+            this.avisoIcone.textContent = '✅';
+            this.avisoTitulo.textContent = 'Excelente! Combinação equilibrada';
+            this.avisoDescricao.textContent =
+                'Todos os 8 critérios estatísticos estão dentro das faixas mais frequentes e o jogo é inédito.';
         } else {
-            this.badgeVeredito.textContent =
-                `${totalAlertas} fora do padrão`;
-            this.badgeVeredito.classList.add('veredito-atencao');
+            this.faixaAviso.classList.add('aviso-atencao');
+            this.avisoIcone.textContent = '⚠️';
+            this.avisoTitulo.textContent =
+                `Atenção: ${totalAlertas} indicador${totalAlertas > 1 ? 'es' : ''} fora do padrão`;
+            this.avisoDescricao.textContent =
+                'Os cartões em vermelho fogem da tendência histórica. Ajuste as dezenas no volante se desejar.';
         }
     }
 }
