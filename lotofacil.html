@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gere combinações inéditas para a Lotofácil e analise pares, ímpares, soma, moldura, primos e histórico oficial em tempo real.">
+    <meta name="google-site-verification" content="2FV3M5qTZgEEkR0d2elhHQauu5uF9vAgDeMicvLCUAE" />
+    <link rel="canonical" href="https://fabionetst.github.io/loterias/lotofacil.html">
+    <title>Gerador Estatístico Lotofácil — Simulador e Análise</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Cloudflare Web Analytics (Substitua COLE_SEU_TOKEN_AQUI pelo seu token) -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "COLE_SEU_TOKEN_AQUI"}'></script>
+</head>
+<body>
+    <header>
+        <span class="selo-topo">Simulador &amp; Análise Estatística</span>
+        <h1>Gerador Lotofácil</h1>
+        <p>Monte seu volante ou gere combinações inéditas com base no histórico oficial</p>
+        <a href="index.html" class="link-voltar">← Todas as Loterias</a>
+    </header>
+
+    <main>
+        <section class="cartao-jogo" aria-labelledby="titulo-jogo">
+            <!-- Cabeçalho do cartão com contador de dezenas marcadas e botão limpar -->
+            <div class="cabecalho-volante">
+                <h2 id="titulo-jogo">Volante (01 a 25)</h2>
+                <div class="acoes-volante">
+                    <span id="contador-selecionadas" class="contador-volante">0/15</span>
+                    <button type="button" id="btn-limpar" class="btn-limpar">Limpar</button>
+                </div>
+            </div>
+
+            <!-- Grade 5x5 das 25 dezenas clicáveis da Lotofácil -->
+            <div class="grade-volante" role="group" aria-label="Dezenas da Lotofácil">
+                <button type="button" class="dezena">01</button>
+                <button type="button" class="dezena">02</button>
+                <button type="button" class="dezena">03</button>
+                <button type="button" class="dezena">04</button>
+                <button type="button" class="dezena">05</button>
+                <button type="button" class="dezena">06</button>
+                <button type="button" class="dezena">07</button>
+                <button type="button" class="dezena">08</button>
+                <button type="button" class="dezena">09</button>
+                <button type="button" class="dezena">10</button>
+                <button type="button" class="dezena">11</button>
+                <button type="button" class="dezena">12</button>
+                <button type="button" class="dezena">13</button>
+                <button type="button" class="dezena">14</button>
+                <button type="button" class="dezena">15</button>
+                <button type="button" class="dezena">16</button>
+                <button type="button" class="dezena">17</button>
+                <button type="button" class="dezena">18</button>
+                <button type="button" class="dezena">19</button>
+                <button type="button" class="dezena">20</button>
+                <button type="button" class="dezena">21</button>
+                <button type="button" class="dezena">22</button>
+                <button type="button" class="dezena">23</button>
+                <button type="button" class="dezena">24</button>
+                <button type="button" class="dezena">25</button>
+            </div>
+
+            <!-- Painel retrátil com chaves individuais e chave mestre para marcar/desmarcar todos -->
+            <details class="painel-filtros">
+                <summary>Filtros Estatísticos (Opcional)</summary>
+                <div class="lista-filtros">
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-marcar-todos">
+                        <span><strong>Marcar / Desmarcar todos</strong></span>
+                    </label>
+                    <hr class="divisor-filtros">
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-par-impar">
+                        <span>Equilíbrio Pares/Ímpares (7 a 9 ímpares)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-repetidas">
+                        <span>Repetidas do último concurso (8 a 10)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-soma">
+                        <span>Soma das dezenas (170 a 220)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-moldura">
+                        <span>Moldura do volante (9 a 11)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-primos">
+                        <span>Números Primos (4 a 7)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-fibonacci">
+                        <span>Sequência de Fibonacci (3 a 5)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="filtro-multiplos3">
+                        <span>Múltiplos de 3 (4 a 6)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="peso-quentes">
+                        <span>Priorizar dezenas quentes (últimos 20)</span>
+                    </label>
+                    <label class="chave-filtro">
+                        <input type="checkbox" id="peso-atrasadas">
+                        <span>Priorizar dezenas atrasadas</span>
+                    </label>
+                </div>
+            </details>
+
+            <button type="button" id="btn-gerar">Gerar Combinação</button>
+
+            <!-- Caixa de resultado com as dezenas selecionadas -->
+            <div class="caixa-resultado">
+                <p><strong>Dezenas selecionadas:</strong></p>
+                <p id="resultado-dezenas">Clique nos números acima ou pressione Gerar Combinação.</p>
+            </div>
+
+            <!-- Painel dedicado de Diagnóstico Estatístico -->
+            <section id="painel-estatisticas" class="painel-estatisticas" aria-label="Análise estatística do jogo" hidden>
+                <div class="cabecalho-estatisticas">
+                    <h3>Diagnóstico do Jogo</h3>
+                </div>
+
+                <div id="faixa-aviso" class="faixa-aviso" role="status" aria-live="polite">
+                    <span id="aviso-icone" class="aviso-icone" aria-hidden="true"></span>
+                    <div class="aviso-conteudo">
+                        <strong id="aviso-titulo" class="aviso-titulo"></strong>
+                        <p id="aviso-descricao" class="aviso-descricao"></p>
+                    </div>
+                </div>
+
+                <div id="grade-estatisticas" class="grade-estatisticas"></div>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <!-- Botão de apoio voluntário via PIX -->
+        <div class="area-apoio">
+            <button type="button" id="btn-abrir-pix" class="btn-apoio-pix">
+                ☕ Gostou da ferramenta? Apoie via PIX
+            </button>
+        </div>
+
+        <!-- Bloco dedicado de Aviso Legal e Isenção de Responsabilidade -->
+        <aside class="aviso-legal" aria-label="Aviso legal">
+            <p>
+                <strong>Aviso Legal:</strong> Esta ferramenta tem caráter exclusivamente informativo, matemático e estatístico.
+                <strong>Não realizamos apostas</strong>, não comercializamos bilhetes e não possuímos qualquer vínculo com a
+                Caixa Econômica Federal. Loterias são jogos de azar e análises estatísticas não garantem premiação.
+                Jogue com responsabilidade (proibido para menores de 18 anos).
+            </p>
+        </aside>
+
+        <p class="status-base">
+            <span id="info-ultimo-concurso">Carregando base de concursos...</span>
+            <button type="button" id="btn-exportar-json" class="btn-discreto" hidden>
+                Baixar JSON atualizado
+            </button>
+        </p>
+        <p class="versao">Versão 1.0.1</p>
+    </footer>
+
+    <!-- Janela Modal Nativa para Apoio via PIX -->
+    <dialog id="modal-pix" class="modal-pix" aria-labelledby="titulo-modal-pix">
+        <div class="modal-pix-conteudo">
+            <div class="modal-pix-cabecalho">
+                <h3 id="titulo-modal-pix">Apoiar o Projeto via PIX</h3>
+                <button type="button" id="btn-fechar-pix" class="btn-fechar-modal" aria-label="Fechar janela">✕</button>
+            </div>
+
+            <p class="modal-pix-texto">
+                Esta ferramenta é 100% gratuita e sem anúncios invasivos. Se ela te ajudou a montar seus jogos, qualquer contribuição ajuda a mantê-la no ar!
+            </p>
+
+            <!-- Opcional: salve a imagem do QR Code do seu banco e descomente a linha abaixo -->
+            <img src="qrcode.png" alt="QR Code PIX para apoio" class="qr-code-pix">
+
+            <div class="caixa-chave-pix">
+                <span class="label-chave-pix">Chave PIX (Aleatória):</span>
+                <code id="chave-pix-texto" class="codigo-chave-pix">4622b3ac-deeb-400b-9d6d-da94622b3ac0b2ff7c2d</code>
+            </div>
+
+            <button type="button" id="btn-copiar-pix" class="btn-copiar-pix">
+                Copiar chave PIX
+            </button>
+            <p id="feedback-copia-pix" class="feedback-copia-pix" role="status" aria-live="polite"></p>
+        </div>
+    </dialog>
+
+    <script type="module" src="js/AppLotofacil.js"></script>
+</body>
+</html>
