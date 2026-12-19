@@ -1,0 +1,107 @@
+import { HistoryRepository } from "./HistoryRepository.js";
+import { LotofacilGame } from "./LotofacilGame.js";
+import { SavedGamesRepository } from "./SavedGamesRepository.js";
+import { errorMessage } from "./Types.js";
+import { LotofacilView } from "./LotofacilView.js";
+export class LotofacilApp {
+    history = new HistoryRepository();
+    game = new LotofacilGame();
+    savedGames = new SavedGamesRepository();
+    view = new LotofacilView();
+    savedGamesStatus = "Nenhum jogo salvo ainda.";
+    savedGamesHasError = false;
+    start() {
+        this.view.bind({
+            toggleNumber: (number) => this.toggleNumber(number),
+            clearSelection: () => this.clearSelection(),
+            generate: () => this.generate(),
+            saveCurrent: () => this.saveCurrent(),
+            loadSaved: (game) => this.loadSaved(game),
+            downloadHistory: () => this.downloadHistory(),
+        });
+        const savedGamesResult = this.savedGames.load();
+        this.savedGamesStatus = savedGamesResult.message;
+        this.savedGamesHasError = savedGamesResult.hasError;
+        this.renderSavedGames();
+        this.renderGame();
+        void this.initializeHistory();
+    }
+    toggleNumber(number) {
+        if (!this.game.toggle(number)) {
+            this.view.setSelectionHint("Você já marcou o limite de 15 dezenas.");
+            return;
+        }
+        this.view.clearCopyFeedback();
+        this.renderGame();
+    }
+    clearSelection() {
+        this.game.clear();
+        this.view.clearCopyFeedback();
+        this.renderGame();
+    }
+    generate() {
+        const result = this.game.generate(this.history.records);
+        if (!result.success) {
+            this.view.setResultMessage(result.message);
+            return;
+        }
+        this.view.clearCopyFeedback();
+        this.renderGame();
+    }
+    saveCurrent() {
+        const result = this.savedGames.save(this.game.numbers);
+        if (result.status === "duplicate") {
+            this.view.setSavedGamesStatus("Esse jogo já está salvo na lista.", false);
+            return;
+        }
+        if (result.status === "error") {
+            this.view.setSavedGamesStatus(result.message, true);
+            return;
+        }
+        this.savedGamesStatus = "Jogo salvo neste navegador.";
+        this.savedGamesHasError = false;
+        this.renderSavedGames();
+    }
+    loadSaved(game) {
+        this.game.select(game.dezenas);
+        this.view.clearCopyFeedback();
+        this.renderGame();
+        this.view.setSelectionHint("Jogo salvo carregado no volante.");
+        this.view.scrollToPicker();
+    }
+    async initializeHistory() {
+        try {
+            const result = await this.history.initialize();
+            this.view.setHistoryStatus(result.message, result.ready);
+        }
+        catch (error) {
+            this.view.setHistoryStatus(`Não foi possível inicializar o histórico: ${errorMessage(error)}`, this.history.isReady);
+        }
+        this.renderGame();
+        this.renderSavedGames();
+    }
+    renderGame() {
+        const numbers = this.game.numbers;
+        this.view.renderGame({
+            numbers,
+            statistics: this.game.analyze(numbers, this.history.records),
+            previousContest: this.history.findDrawnContest(numbers),
+            wasGenerated: this.game.wasGenerated(numbers),
+            historyReady: this.history.isReady,
+        });
+    }
+    renderSavedGames() {
+        const records = this.history.records;
+        const cards = this.savedGames.all.map((game) => ({
+            game,
+            scores: records.length > 0 ? this.savedGames.countPrizeTiers(game.dezenas, records) : null,
+            historyCount: records.length,
+        }));
+        this.view.renderSavedGames(cards, this.savedGamesStatus, this.savedGamesHasError);
+    }
+    downloadHistory() {
+        if (!this.history.isReady)
+            return;
+        this.view.downloadHistory(this.history.exportJson(), this.history.describe());
+    }
+}

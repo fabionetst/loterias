@@ -1,123 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Simulador e análise estatística gratuita para Loterias da Caixa: Lotofácil, Mega-Sena, Quina e Lotomania. Gere combinações inéditas baseadas no histórico oficial.">
-    <meta name="google-site-verification" content="2FV3M5qTZgEEkR0d2elhHQauu5uF9vAgDeMicvLCUAE" />
-    <link rel="canonical" href="https://fabionetst.github.io/loterias/">
-    <title>Loterias Estatística — Simulador e Análise de Jogos da Caixa</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Escolha uma loteria e acesse simuladores independentes para montar seus jogos."
+    />
+    <meta name="theme-color" content="#f5f6f2" />
+    <meta
+      name="google-site-verification"
+      content="2FV3M5qTZgEEkR0d2elhHQauu5uF9vAgDeMicvLCUAE"
+    />
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token":"2bbb9442a79b4909ba3481413d7a500c"}'
+    ></script>
+    <title>Loterias — Simuladores</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/landing.css" />
+  </head>
+  <body>
+    <div class="home-shell">
+      <header class="home-header">
+        <a class="home-brand" href="./index.html" aria-label="Loterias, página inicial">
+          <span class="home-brand-mark" aria-hidden="true">L</span>
+          <span>Loterias</span>
+        </a>
+        <span class="home-header-label">Simuladores independentes</span>
+      </header>
 
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/home.css">
-
-    <!-- Cloudflare Web Analytics (Cole o mesmo token da sua propriedade fabionetst.github.io) -->
-    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2bbb9442a79b4909ba3481413d7a500c"}'></script><!-- End Cloudflare Web Analytics -->
-</head>
-<body>
-    <header class="cabecalho-portal">
-        <span class="selo-topo">Análise Matemática &amp; Histórico Oficial</span>
-        <h1>Loterias Estatística</h1>
-        <p>Escolha uma modalidade abaixo para analisar padrões ou gerar combinações inéditas</p>
-    </header>
-
-    <main class="conteudo-portal">
-        <section aria-labelledby="titulo-modalidades">
-            <h2 id="titulo-modalidades" class="sr-only">Modalidades disponíveis</h2>
-
-            <div class="grade-modalidades">
-                <!-- 1. LOTOFÁCIL (Ativa) -->
-                <a href="lotofacil.html" class="card-loteria tema-lotofacil">
-                    <div class="card-loteria-topo">
-                        <span class="badge-status status-disponivel">Disponível</span>
-                        <span class="volante-info">25 dezenas • Escolha 15</span>
-                    </div>
-                    <h3>Lotofácil</h3>
-                    <p>Analise pares e ímpares, soma, moldura, primos, Fibonacci e verifique se o jogo já fez 15 pontos.</p>
-                    <span class="card-loteria-acao">Abrir Simulador →</span>
-                </a>
-
-                <!-- 2. MEGA-SENA (Em breve) -->
-                <a href="megasena.html" class="card-loteria tema-megasena">
-                    <div class="card-loteria-topo">
-                        <span class="badge-status status-disponivel">Disponível</span>
-                        <span class="volante-info">60 dezenas • Escolha 6</span>
-                    </div>
-                    <h3>Mega-Sena</h3>
-                    <p>Análise de paridade, soma ideal, linhas, colunas, quadrantes, primos e histórico completo.</p>
-                    <span class="card-loteria-acao">Abrir Simulador →</span>
-                </a>
-
-                <!-- 3. QUINA (Em breve) -->
-                <a href="quina.html" class="card-loteria tema-quina">
-                    <div class="card-loteria-topo">
-                        <span class="badge-status status-disponivel">Disponível</span>
-                        <span class="volante-info">80 dezenas • Escolha 5</span>
-                    </div>
-                    <h3>Quina</h3>
-                    <p>Análise de linhas, colunas, quadrantes, soma ideal e histórico completo de concursos oficiais.</p>
-                    <span class="card-loteria-acao">Abrir Simulador →</span>
-                </a>
-
-                <!-- 4. LOTOMANIA (Em breve) -->
-                <a href="lotomania.html" class="card-loteria tema-lotomania">
-                    <div class="card-loteria-topo">
-                        <span class="badge-status status-disponivel">Disponível</span>
-                        <span class="volante-info">100 dezenas • Escolha 50</span>
-                    </div>
-                    <h3>Lotomania</h3>
-                    <p>Análise de paridade, soma central, quadrantes, moldura, jogo espelho e histórico completo.</p>
-                    <span class="card-loteria-acao">Abrir Simulador →</span>
-                </a>
-            </div>
+      <main class="home-main">
+        <section class="home-intro" aria-labelledby="home-title">
+          <p class="home-eyebrow">ESCOLHA SEU JOGO</p>
+          <h1 id="home-title">Qual loteria você quer jogar?</h1>
+          <p class="home-description">
+            Acesse um simulador para montar combinações e conferir estatísticas.
+          </p>
         </section>
-    </main>
 
-    <footer class="rodape-portal">
-        <div class="area-apoio">
-            <button type="button" id="btn-abrir-pix" class="btn-apoio-pix">
-                ☕ Gostou do projeto? Apoie via PIX
-            </button>
-        </div>
+        <section class="lottery-list" aria-label="Loterias disponíveis">
+          <a class="lottery-card" href="./lotofacil.html">
+            <span class="lottery-card-icon" aria-hidden="true">LF</span>
+            <span class="lottery-card-content">
+              <span class="lottery-card-title">Lotofácil</span>
+              <span class="lottery-card-description">
+                Escolha 15 dezenas, gere combinações e consulte o histórico.
+              </span>
+            </span>
+            <span class="lottery-card-action" aria-hidden="true">Abrir <span>→</span></span>
+          </a>
+        </section>
+      </main>
 
-        <aside class="aviso-legal" aria-label="Aviso legal">
-            <p>
-                <strong>Aviso Legal:</strong> Esta plataforma tem caráter exclusivamente informativo, matemático e estatístico.
-                <strong>Não realizamos apostas</strong>, não comercializamos bilhetes e não possuímos qualquer vínculo com a
-                Caixa Econômica Federal. Loterias são jogos de azar e análises estatísticas não garantem premiação.
-                Jogue com responsabilidade (proibido para menores de 18 anos).
-            </p>
-        </aside>
-
-        <p class="versao">Versão 1.0 • Hub de Loterias</p>
-    </footer>
-
-    <!-- Modal PIX compartilhado -->
-    <dialog id="modal-pix" class="modal-pix" aria-labelledby="titulo-modal-pix">
-        <div class="modal-pix-conteudo">
-            <div class="modal-pix-cabecalho">
-                <h3 id="titulo-modal-pix">Apoiar o Projeto via PIX</h3>
-                <button type="button" id="btn-fechar-pix" class="btn-fechar-modal" aria-label="Fechar janela">✕</button>
-            </div>
-
-            <p class="modal-pix-texto">
-                Todas as ferramentas deste portal são 100% gratuitas. Se elas ajudam você a estudar e montar seus jogos, qualquer contribuição ajuda a manter o projeto evoluindo!
-            </p>
-
-            <img src="qrcode.png" alt="QR Code PIX para apoio" class="qr-code-pix">
-
-            <div class="caixa-chave-pix">
-                <span class="label-chave-pix">Chave PIX (Aleatória):</span>
-                <code id="chave-pix-texto" class="codigo-chave-pix">4622b3ac-deeb-400b-9d6d-da94622b3ac0b2ff7c2d</code>
-            </div>
-
-            <button type="button" id="btn-copiar-pix" class="btn-copiar-pix">
-                Copiar chave PIX
-            </button>
-            <p id="feedback-copia-pix" class="feedback-copia-pix" role="status" aria-live="polite"></p>
-        </div>
-    </dialog>
-
-    <script type="module" src="js/HomePortal.js"></script>
-</body>
+      <footer class="home-footer">
+        <p>Mais simuladores de loterias poderão ser adicionados aqui.</p>
+        <p>Jogos de azar podem causar dependência. Jogue com responsabilidade.</p>
+      </footer>
+    </div>
+  </body>
 </html>

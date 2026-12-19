@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://fabionetst.github.io/loterias/sitemap.xml

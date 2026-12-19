@@ -1,0 +1,127 @@
+import { combinationKey, GAME_SIZE, type DrawRecord, type Statistic } from "./Types.js";
+
+export type GenerationResult =
+  | { success: true; numbers: number[] }
+  | { success: false; message: string };
+
+const NUMBERS = Array.from({ length: 25 }, (_, index) => index + 1);
+const FRAME_NUMBERS = new Set([1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23, 24, 25]);
+const PRIME_NUMBERS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);
+const FIBONACCI_NUMBERS = new Set([1, 2, 3, 5, 8, 13, 21]);
+const MULTIPLES_OF_THREE = new Set([3, 6, 9, 12, 15, 18, 21, 24]);
+
+export class LotofacilGame {
+  private readonly selected = new Set<number>();
+  private readonly generatedCombinations = new Set<string>();
+
+  get numbers(): number[] {
+    return [...this.selected].sort((first, second) => first - second);
+  }
+
+  toggle(number: number): boolean {
+    if (this.selected.has(number)) {
+      this.selected.delete(number);
+      return true;
+    }
+
+    if (this.selected.size >= GAME_SIZE) return false;
+    this.selected.add(number);
+    return true;
+  }
+
+  clear(): void {
+    this.selected.clear();
+  }
+
+  select(numbers: readonly number[]): void {
+    this.selected.clear();
+    for (const number of numbers) this.selected.add(number);
+  }
+
+  wasGenerated(numbers: readonly number[]): boolean {
+    return this.generatedCombinations.has(combinationKey(numbers));
+  }
+
+  analyze(numbers: readonly number[], history: readonly DrawRecord[]): Statistic[] | null {
+    const latestDraw = history.at(-1);
+    if (!latestDraw || numbers.length !== GAME_SIZE) return null;
+
+    const oddCount = numbers.filter((number) => number % 2 !== 0).length;
+    const evenCount = numbers.length - oddCount;
+    const latestDrawNumbers = new Set(latestDraw.dezenas);
+
+    return [
+      {
+        label: "Soma",
+        value: numbers.reduce((sum, number) => sum + number, 0),
+        minimum: 170,
+        maximum: 220,
+      },
+      { label: "Ímpares", value: oddCount, minimum: 7, maximum: 9 },
+      { label: "Pares", value: evenCount, minimum: 6, maximum: 8 },
+      {
+        label: "Repetidas do último",
+        value: numbers.filter((number) => latestDrawNumbers.has(number)).length,
+        minimum: 8,
+        maximum: 10,
+      },
+      {
+        label: "Moldura",
+        value: numbers.filter((number) => FRAME_NUMBERS.has(number)).length,
+        minimum: 9,
+        maximum: 11,
+      },
+      {
+        label: "Primos",
+        value: numbers.filter((number) => PRIME_NUMBERS.has(number)).length,
+        minimum: 4,
+        maximum: 7,
+      },
+      {
+        label: "Fibonacci",
+        value: numbers.filter((number) => FIBONACCI_NUMBERS.has(number)).length,
+        minimum: 3,
+        maximum: 5,
+      },
+      {
+        label: "Múltiplos de 3",
+        value: numbers.filter((number) => MULTIPLES_OF_THREE.has(number)).length,
+        minimum: 4,
+        maximum: 6,
+      },
+    ];
+  }
+
+  generate(history: readonly DrawRecord[]): GenerationResult {
+    if (history.length === 0) {
+      return { success: false, message: "Aguarde o carregamento do histórico antes de gerar sugestões." };
+    }
+
+    const drawnCombinations = new Set(history.map((draw) => combinationKey(draw.dezenas)));
+    for (let attempt = 0; attempt < 10_000; attempt += 1) {
+      const shuffled = [...NUMBERS];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+      }
+
+      const candidate = shuffled.slice(0, GAME_SIZE).sort((first, second) => first - second);
+      const key = combinationKey(candidate);
+      const statistics = this.analyze(candidate, history);
+      const meetsStatistics =
+        statistics?.every(
+          (statistic) => statistic.value >= statistic.minimum && statistic.value <= statistic.maximum,
+        ) ?? false;
+      if (!meetsStatistics || drawnCombinations.has(key) || this.generatedCombinations.has(key)) continue;
+
+      this.generatedCombinations.add(key);
+      this.select(candidate);
+      return { success: true, numbers: candidate };
+    }
+
+    return {
+      success: false,
+      message: "Não foi possível encontrar uma combinação inédita dentro das faixas estatísticas. Tente novamente.",
+    };
+  }
+}
