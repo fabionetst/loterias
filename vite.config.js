@@ -7,15 +7,18 @@ const projectRoot = import.meta.dirname;
 export default defineConfig({
   plugins: [
     {
-      name: "copy-lottery-history",
+      name: "copy-project-static-files",
       apply: "build",
       async writeBundle() {
+        const distDirectory = resolve(projectRoot, "dist");
         const outputDirectory = resolve(projectRoot, "dist/data");
         await mkdir(outputDirectory, { recursive: true });
         await copyFile(
           resolve(projectRoot, "data/lotofacil.json"),
           resolve(outputDirectory, "lotofacil.json"),
         );
+        await copyFile(resolve(projectRoot, "robots.txt"), resolve(distDirectory, "robots.txt"));
+        await copyFile(resolve(projectRoot, "sitemap.xml"), resolve(distDirectory, "sitemap.xml"));
       },
     },
   ],

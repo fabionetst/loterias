@@ -64,6 +64,13 @@ Como o Go Live serve apenas arquivos estáticos, o navegador não pode sobrescre
 do projeto. Use **Baixar histórico JSON** e substitua `data/lotofacil.json` manualmente
 para persistir os novos concursos no projeto.
 
+## Google Search Console
+
+O token de verificação por meta tag já está no `index.html`. Os arquivos `robots.txt` e
+`sitemap.xml` apontam para as páginas públicas no GitHub Pages; ambos também são copiados
+para `dist/` no build. No Search Console, adicione a propriedade de prefixo de URL
+`https://fabionetst.github.io/loterias/` e envie o sitemap `sitemap.xml`.
+
 ## Gerar versão de produção
 
 ```bash
