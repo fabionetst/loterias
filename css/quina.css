@@ -1,0 +1,13 @@
+.quina-page .quina-number-grid {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.quina-page .saved-game-tiers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 420px) {
+  .quina-page .quina-number-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}

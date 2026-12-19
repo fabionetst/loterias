@@ -17,7 +17,9 @@ export interface HistoryRepositoryConfig {
   dataPath: string;
   apiSlug: string;
   gameSize: number;
+  drawSize?: number;
   maximumNumber: number;
+  minimumNumber?: number;
 }
 
 const HISTORY_API_BASE = "https://loteriascaixa-api.herokuapp.com/api";
@@ -110,8 +112,9 @@ export class HistoryRepository {
     return parseHistory(
       await response.json(),
       "O arquivo de histórico",
-      this.config.gameSize,
+      this.config.drawSize ?? this.config.gameSize,
       this.config.maximumNumber,
+      this.config.minimumNumber ?? 1,
     );
   }
 
@@ -121,8 +124,9 @@ export class HistoryRepository {
       ? parseHistory(
           JSON.parse(saved) as unknown,
           "O cache do navegador",
-          this.config.gameSize,
+          this.config.drawSize ?? this.config.gameSize,
           this.config.maximumNumber,
+          this.config.minimumNumber ?? 1,
         )
       : [];
   }
@@ -131,8 +135,9 @@ export class HistoryRepository {
     const historyApiUrl = `${HISTORY_API_BASE}/${this.config.apiSlug}`;
     const latest = normalizeDraw(
       await this.fetchJson(`${historyApiUrl}/latest`),
-      this.config.gameSize,
+      this.config.drawSize ?? this.config.gameSize,
       this.config.maximumNumber,
+      this.config.minimumNumber ?? 1,
     );
     if (!latest) throw new Error("A API retornou um resultado mais recente inválido.");
 
@@ -146,8 +151,9 @@ export class HistoryRepository {
     for (let contest = currentLatest.concurso + 1; contest < latest.concurso; contest += 1) {
       const draw = normalizeDraw(
         await this.fetchJson(`${historyApiUrl}/${contest}`),
-        this.config.gameSize,
+        this.config.drawSize ?? this.config.gameSize,
         this.config.maximumNumber,
+        this.config.minimumNumber ?? 1,
       );
       if (!draw || draw.concurso !== contest) {
         throw new Error(`A API não retornou corretamente o concurso ${contest}.`);

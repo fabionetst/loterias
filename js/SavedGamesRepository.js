@@ -87,7 +87,9 @@ export class SavedGamesRepository {
             const dezenas = record.dezenas.map(Number);
             if (dezenas.length !== this.config.gameSize ||
                 new Set(dezenas).size !== this.config.gameSize ||
-                dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > this.config.maximumNumber)) {
+                dezenas.some((number) => !Number.isInteger(number) ||
+                    number < (this.config.minimumNumber ?? 1) ||
+                    number > this.config.maximumNumber)) {
                 throw new Error(`O jogo salvo ${index + 1} não contém ${this.config.gameSize} dezenas válidas.`);
             }
             const game = { dezenas: dezenas.sort((first, second) => first - second), salvoEm: record.salvoEm };

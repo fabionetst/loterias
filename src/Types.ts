@@ -24,6 +24,7 @@ export interface LotteryGameModel {
   toggle(number: number): boolean;
   clear(): void;
   select(numbers: readonly number[]): void;
+  mirror?(): boolean;
   wasGenerated(numbers: readonly number[]): boolean;
   analyze(numbers: readonly number[], history: readonly DrawRecord[]): Statistic[] | null;
   generate(history: readonly DrawRecord[]): GenerationResult;
@@ -56,6 +57,7 @@ export function normalizeDraw(
   raw: unknown,
   expectedNumberCount = GAME_SIZE,
   maximumNumber = MAX_NUMBER,
+  minimumNumber = 1,
 ): DrawRecord | null {
   if (raw === null || typeof raw !== "object") return null;
 
@@ -76,7 +78,7 @@ export function normalizeDraw(
   if (
     dezenas.length !== expectedNumberCount ||
     new Set(dezenas).size !== expectedNumberCount ||
-    dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > maximumNumber)
+    dezenas.some((number) => !Number.isInteger(number) || number < minimumNumber || number > maximumNumber)
   ) {
     return null;
   }
@@ -89,11 +91,12 @@ export function parseHistory(
   source: string,
   expectedNumberCount = GAME_SIZE,
   maximumNumber = MAX_NUMBER,
+  minimumNumber = 1,
 ): DrawRecord[] {
   if (!Array.isArray(raw)) throw new Error(`${source} não contém uma lista de concursos válida.`);
 
   const records = raw.map((entry, index) => {
-    const draw = normalizeDraw(entry, expectedNumberCount, maximumNumber);
+    const draw = normalizeDraw(entry, expectedNumberCount, maximumNumber, minimumNumber);
     if (!draw) throw new Error(`${source} contém um resultado inválido na posição ${index + 1}.`);
     return draw;
   });

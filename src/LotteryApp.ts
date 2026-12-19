@@ -17,6 +17,7 @@ export interface LotteryAppConfig extends HistoryRepositoryConfig {
   rangeLabel: string;
   dataFilePath: string;
   savedGamesStorageKey: string;
+  mirrorEnabled?: boolean;
 }
 
 export class LotteryApp {
@@ -37,14 +38,17 @@ export class LotteryApp {
       storageKey: config.savedGamesStorageKey,
       gameSize: config.gameSize,
       maximumNumber: config.maximumNumber,
+      minimumNumber: config.minimumNumber,
       prizeTiers: config.prizeTiers,
     } satisfies SavedGamesRepositoryConfig);
     this.view = new LotteryView({
       numberCount: config.numberCount,
       gameSize: config.gameSize,
+      minimumNumber: config.minimumNumber,
       prizeTiers: config.prizeTiers,
       rangeLabel: config.rangeLabel,
       dataFilePath: config.dataFilePath,
+      mirrorEnabled: config.mirrorEnabled ?? false,
     } satisfies LotteryViewConfig);
   }
 
@@ -53,6 +57,7 @@ export class LotteryApp {
       toggleNumber: (number) => this.toggleNumber(number),
       clearSelection: () => this.clearSelection(),
       generate: () => this.generate(),
+      mirror: () => this.mirror(),
       saveCurrent: () => this.saveCurrent(),
       loadSaved: (game) => this.loadSaved(game),
       downloadHistory: () => this.downloadHistory(),
@@ -117,6 +122,17 @@ export class LotteryApp {
 
     this.view.clearCopyFeedback();
     this.renderGame();
+  }
+
+  private mirror(): void {
+    if (!this.game.mirror?.()) {
+      this.view.setResultMessage(`Selecione ${this.config.gameSize} dezenas para gerar o espelho.`);
+      return;
+    }
+
+    this.view.clearCopyFeedback();
+    this.renderGame();
+    this.view.setSelectionHint("Jogo espelho carregado no volante.");
   }
 
   private saveCurrent(): void {

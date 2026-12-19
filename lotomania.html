@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Monte jogos da Lotomania, confira estatísticas e consulte os resultados históricos."
+    />
+    <meta name="theme-color" content="#f5f6f2" />
+    <meta
+      name="google-site-verification"
+      content="2FV3M5qTZgEEkR0d2elhHQauu5uF9vAgDeMicvLCUAE"
+    />
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token":"2bbb9442a79b4909ba3481413d7a500c"}'
+    ></script>
+    <title>Lotomania — Monte seu jogo</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/lotomania.css" />
+  </head>
+  <body class="lotomania-page">
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Lotomania, simulador">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span><span class="brand-accent">Lotomania</span></span>
+        </a>
+        <a class="topbar-home-link" href="./index.html">
+          <span aria-hidden="true">←</span> Voltar à tela inicial
+        </a>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">SEU JOGO, DO SEU JEITO</p>
+          <h1>50 dezenas. <span>100 possibilidades.</span></h1>
+          <p class="intro-copy">
+            Escolha 50 dezenas entre 00 e 99, ou gere uma combinação com base nas estatísticas da Lotomania.
+          </p>
+        </section>
+
+        <section class="workspace" aria-label="Montar jogo da Lotomania">
+          <div class="card picker-card">
+            <div class="card-heading">
+              <div>
+                <p class="section-kicker">01 / ESCOLHA SUAS DEZENAS</p>
+                <h2>Marque seu volante</h2>
+                <p class="muted">Selecione 50 números entre 00 e 99.</p>
+              </div>
+              <div class="selection-count" aria-live="polite">
+                <span id="selection-count">00</span><span class="count-divider">/</span>50
+              </div>
+            </div>
+
+            <div
+              id="number-grid"
+              class="number-grid lotomania-number-grid"
+              role="group"
+              aria-label="Escolha 50 dezenas entre 00 e 99"
+            ></div>
+
+            <div class="picker-footer">
+              <span id="selection-hint" class="selection-hint" aria-live="polite">Nenhuma dezena selecionada</span>
+              <button id="clear-button" class="text-button" type="button">Limpar seleção</button>
+            </div>
+          </div>
+
+          <aside class="card summary-card" aria-labelledby="summary-title">
+            <div class="summary-top">
+              <p class="section-kicker">02 / SUA COMBINAÇÃO</p>
+              <span class="summary-spark" aria-hidden="true">✳</span>
+            </div>
+            <h2 id="summary-title">Seu jogo</h2>
+            <p id="result-message" class="result-message" aria-live="polite">
+              Suas dezenas vão aparecer aqui.
+            </p>
+
+            <div id="result-numbers" class="result-numbers" aria-label="Dezenas escolhidas">
+              <span class="result-placeholder">Escolha números no volante</span>
+            </div>
+
+            <div class="stats-divider"></div>
+            <p class="stats-heading">ANÁLISE ESTATÍSTICA</p>
+            <div id="stats-grid" class="stats-grid" aria-label="Estatísticas da combinação"></div>
+            <p id="stats-warning" class="stats-warning" role="status" aria-live="polite">
+              As faixas de referência consideram combinações de 50 dezenas entre 00 e 99.
+            </p>
+
+            <div class="summary-actions">
+              <button id="generate-button" class="button button-primary" type="button" disabled>
+                <span aria-hidden="true">✳</span> Gerar combinação
+              </button>
+              <button id="mirror-button" class="button button-secondary" type="button" disabled hidden>
+                Jogo espelho
+              </button>
+              <button id="save-game-button" class="button button-secondary" type="button" disabled>
+                Salvar jogo
+              </button>
+              <button id="copy-button" class="button button-secondary" type="button" disabled>
+                Copiar dezenas
+              </button>
+            </div>
+            <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+          </aside>
+        </section>
+
+        <section class="saved-games-panel" aria-labelledby="saved-games-title">
+          <div class="saved-games-heading">
+            <div>
+              <p class="section-kicker">SEUS JOGOS</p>
+              <h2 id="saved-games-title">Jogos salvos</h2>
+              <p class="saved-games-description">
+                Salvos neste navegador. Os pontos são conferidos nos concursos do histórico.
+              </p>
+            </div>
+            <span id="saved-games-count" class="saved-games-count">0 jogos salvos</span>
+          </div>
+          <p id="saved-games-status" class="saved-games-status" role="status" aria-live="polite">
+            Nenhum jogo salvo ainda.
+          </p>
+          <div id="saved-games-list" class="saved-games-list">
+            <p class="saved-games-empty">Seus jogos salvos aparecerão aqui.</p>
+          </div>
+        </section>
+
+        <section class="history-panel" aria-label="Histórico de resultados">
+          <div>
+            <p id="history-status" class="history-status" role="status" aria-live="polite">
+              Carregando histórico de resultados...
+            </p>
+            <p class="history-note">
+              Atualizações ficam salvas neste navegador. Baixe o JSON para atualizar a base do projeto.
+            </p>
+          </div>
+          <div class="history-admin-controls">
+            <button id="admin-logout-button" class="button button-secondary" type="button" hidden>
+              Encerrar sessão
+            </button>
+            <button
+              id="download-history-button"
+              class="button button-secondary"
+              type="button"
+              disabled
+              hidden
+            >
+              Baixar histórico JSON
+            </button>
+          </div>
+        </section>
+
+        <section class="donation-card" aria-labelledby="donation-title">
+          <div class="donation-content">
+            <p class="section-kicker">APOIE O PROJETO</p>
+            <h2 id="donation-title">Gostou do simulador?</h2>
+            <p class="donation-description">
+              Se quiser ajudar a manter o projeto, você pode contribuir com qualquer valor via Pix.
+            </p>
+
+            <div class="pix-key-panel">
+              <span class="pix-key-label">Chave Pix aleatória</span>
+              <code id="donation-pix-key" class="pix-key-value">4622b3ac-deeb-400b-9d6d-da90b2ff7c2d</code>
+              <button id="copy-pix-button" class="button button-primary" type="button">
+                Copiar chave Pix
+              </button>
+              <p id="pix-copy-feedback" class="pix-copy-feedback" role="status" aria-live="polite"></p>
+            </div>
+            <p class="donation-mobile-tip">
+              No celular? Copie a chave e cole no app do seu banco.
+            </p>
+          </div>
+
+          <figure class="pix-qr">
+            <img src="./qrcode.png" alt="QR Code Pix para apoiar o projeto" width="184" height="189" />
+            <figcaption>Ou escaneie com a câmera do banco.</figcaption>
+          </figure>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <p>Feito para ajudar você a montar seu jogo.</p>
+        <p class="disclaimer">
+          Este simulador é independente e não possui vínculo com a Caixa Econômica Federal.
+          Loterias são jogos de azar. Jogue com responsabilidade.
+        </p>
+      </footer>
+    </div>
+
+    <script type="module" src="./js/lotomania.js"></script>
+  </body>
+</html>

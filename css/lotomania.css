@@ -1,0 +1,13 @@
+.lotomania-page .lotomania-number-grid {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.lotomania-page .saved-game-tiers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 420px) {
+  .lotomania-page .lotomania-number-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

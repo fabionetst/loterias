@@ -8,9 +8,11 @@ import {
 export interface LotteryViewConfig {
   numberCount: number;
   gameSize: number;
+  minimumNumber?: number;
   prizeTiers: readonly number[];
   rangeLabel: string;
   dataFilePath: string;
+  mirrorEnabled: boolean;
 }
 
 export interface GameViewState {
@@ -25,6 +27,7 @@ export interface LotteryViewActions {
   toggleNumber(number: number): void;
   clearSelection(): void;
   generate(): void;
+  mirror(): void;
   saveCurrent(): void;
   loadSaved(game: SavedGame): void;
   downloadHistory(): Promise<void>;
@@ -43,6 +46,7 @@ export class LotteryView {
   private readonly clearButton = this.requireElement<HTMLButtonElement>("#clear-button");
   private readonly generateButton = this.requireElement<HTMLButtonElement>("#generate-button");
   private readonly saveButton = this.requireElement<HTMLButtonElement>("#save-game-button");
+  private readonly mirrorButton = document.querySelector<HTMLButtonElement>("#mirror-button");
   private readonly copyButton = this.requireElement<HTMLButtonElement>("#copy-button");
   private readonly copyFeedback = this.requireElement<HTMLElement>("#copy-feedback");
   private readonly savedCount = this.requireElement<HTMLElement>("#saved-games-count");
@@ -69,6 +73,13 @@ export class LotteryView {
     this.createNumberButtons();
     this.clearButton.addEventListener("click", () => actions.clearSelection());
     this.generateButton.addEventListener("click", () => actions.generate());
+    if (this.config.mirrorEnabled) {
+      if (!this.mirrorButton) throw new Error("Elemento obrigatório não encontrado: #mirror-button");
+      this.mirrorButton.hidden = false;
+      this.mirrorButton.addEventListener("click", () => actions.mirror());
+    } else if (this.mirrorButton) {
+      this.mirrorButton.hidden = true;
+    }
     this.saveButton.addEventListener("click", () => actions.saveCurrent());
     this.copyButton.addEventListener("click", () => void this.copyCombination());
     this.pixCopyButton.addEventListener("click", () => void this.copyPixKey());
@@ -96,6 +107,9 @@ export class LotteryView {
     this.generateButton.disabled = !state.historyReady;
     this.saveButton.disabled = this.currentNumbers.length !== this.config.gameSize;
     this.copyButton.disabled = this.currentNumbers.length !== this.config.gameSize;
+    if (this.mirrorButton) {
+      this.mirrorButton.disabled = this.currentNumbers.length !== this.config.gameSize;
+    }
     this.renderSummary(state);
   }
 
@@ -182,7 +196,8 @@ export class LotteryView {
   }
 
   private createNumberButtons(): void {
-    for (let number = 1; number <= this.config.numberCount; number += 1) {
+    const firstNumber = this.config.minimumNumber ?? 1;
+    for (let number = firstNumber; number < firstNumber + this.config.numberCount; number += 1) {
       const button = document.createElement("button");
       button.className = "number-button";
       button.type = "button";
