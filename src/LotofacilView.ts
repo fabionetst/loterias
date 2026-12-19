@@ -21,7 +21,8 @@ export interface LotofacilViewActions {
   generate(): void;
   saveCurrent(): void;
   loadSaved(game: SavedGame): void;
-  downloadHistory(): void;
+  downloadHistory(): Promise<void>;
+  logoutAdmin(): Promise<void>;
 }
 
 export class LotofacilView {
@@ -45,11 +46,15 @@ export class LotofacilView {
   private readonly pixCopyButton = this.requireElement<HTMLButtonElement>("#copy-pix-button");
   private readonly pixCopyFeedback = this.requireElement<HTMLElement>("#pix-copy-feedback");
   private readonly historyStatus = this.requireElement<HTMLElement>("#history-status");
+  private readonly adminLogoutButton =
+    this.requireElement<HTMLButtonElement>("#admin-logout-button");
   private readonly downloadHistoryButton =
     this.requireElement<HTMLButtonElement>("#download-history-button");
 
   private actions: LotofacilViewActions | null = null;
   private currentNumbers: number[] = [];
+  private adminAuthenticated = false;
+  private historyReady = false;
 
   bind(actions: LotofacilViewActions): void {
     this.actions = actions;
@@ -59,7 +64,8 @@ export class LotofacilView {
     this.saveButton.addEventListener("click", () => actions.saveCurrent());
     this.copyButton.addEventListener("click", () => void this.copyCombination());
     this.pixCopyButton.addEventListener("click", () => void this.copyPixKey());
-    this.downloadHistoryButton.addEventListener("click", () => actions.downloadHistory());
+    this.downloadHistoryButton.addEventListener("click", () => void actions.downloadHistory());
+    this.adminLogoutButton.addEventListener("click", () => void actions.logoutAdmin());
   }
 
   renderGame(state: GameViewState): void {
@@ -114,8 +120,16 @@ export class LotofacilView {
 
   setHistoryStatus(message: string, ready: boolean): void {
     this.historyStatus.textContent = message;
+    this.historyReady = ready;
     this.generateButton.disabled = !ready;
-    this.downloadHistoryButton.disabled = !ready;
+    this.downloadHistoryButton.disabled = !ready || !this.adminAuthenticated;
+  }
+
+  setAdminAccess(authenticated: boolean): void {
+    this.adminAuthenticated = authenticated;
+    this.adminLogoutButton.hidden = !authenticated;
+    this.downloadHistoryButton.hidden = !authenticated;
+    this.downloadHistoryButton.disabled = !authenticated || !this.historyReady;
   }
 
   setSelectionHint(message: string): void {

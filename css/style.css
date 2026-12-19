@@ -524,6 +524,21 @@ a:focus-visible {
   font-size: 10px;
 }
 
+.history-admin-controls {
+  width: min(230px, 100%);
+  display: grid;
+  gap: 8px;
+}
+
+.history-admin-controls > .button {
+  width: 100%;
+  min-width: 0;
+}
+
+.history-panel [hidden] {
+  display: none !important;
+}
+
 .history-panel .button {
   min-width: 175px;
   padding: 0 14px;

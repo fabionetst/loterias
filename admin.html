@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#f5f6f2" />
+    <title>Acesso</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/admin.css" />
+  </head>
+  <body>
+    <div class="admin-shell">
+      <header class="admin-header">
+        <a class="admin-brand" href="./index.html">Loterias</a>
+        <a class="admin-back-link" href="./index.html">Voltar</a>
+      </header>
+
+      <main class="admin-main">
+        <section class="admin-card" aria-labelledby="admin-title">
+          <p class="section-kicker">ACESSO RESTRITO</p>
+          <h1 id="admin-title">Entrar</h1>
+          <p class="admin-description">Use a conta administradora configurada no Supabase.</p>
+
+          <form id="admin-login-form" class="admin-login-form">
+            <label for="admin-email">E-mail</label>
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              required
+            />
+            <label for="admin-password">Senha</label>
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <button id="admin-login-submit" class="button button-primary" type="submit">
+              Entrar
+            </button>
+            <p id="admin-auth-status" class="admin-auth-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>

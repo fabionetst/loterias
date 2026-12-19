@@ -1,3 +1,4 @@
+import { AdminAuthRepository } from "./AdminAuthRepository.js";
 import { HistoryRepository } from "./HistoryRepository.js";
 import { LotofacilGame } from "./LotofacilGame.js";
 import { SavedGamesRepository } from "./SavedGamesRepository.js";
@@ -6,11 +7,13 @@ import { LotofacilView } from "./LotofacilView.js";
 
 export class LotofacilApp {
   private readonly history = new HistoryRepository();
+  private readonly adminAuth = new AdminAuthRepository();
   private readonly game = new LotofacilGame();
   private readonly savedGames = new SavedGamesRepository();
   private readonly view = new LotofacilView();
   private savedGamesStatus = "Nenhum jogo salvo ainda.";
   private savedGamesHasError = false;
+  private adminAuthenticated = false;
 
   start(): void {
     this.view.bind({
@@ -20,6 +23,7 @@ export class LotofacilApp {
       saveCurrent: () => this.saveCurrent(),
       loadSaved: (game) => this.loadSaved(game),
       downloadHistory: () => this.downloadHistory(),
+      logoutAdmin: () => this.logoutAdmin(),
     });
 
     const savedGamesResult = this.savedGames.load();
@@ -27,7 +31,32 @@ export class LotofacilApp {
     this.savedGamesHasError = savedGamesResult.hasError;
     this.renderSavedGames();
     this.renderGame();
+    void this.initializeAdminAccess();
     void this.initializeHistory();
+  }
+
+  private async initializeAdminAccess(): Promise<void> {
+    try {
+      const result = await this.adminAuth.restore();
+      this.adminAuthenticated = result.authenticated;
+      this.view.setAdminAccess(result.authenticated);
+    } catch (error) {
+      this.adminAuthenticated = false;
+      this.view.setAdminAccess(false);
+      console.error(`Não foi possível inicializar o acesso administrativo: ${errorMessage(error)}`);
+    }
+  }
+
+  private async logoutAdmin(): Promise<void> {
+    try {
+      this.adminAuth.logout();
+      this.adminAuthenticated = false;
+      this.view.setAdminAccess(false);
+    } catch (error) {
+      this.adminAuthenticated = false;
+      this.view.setAdminAccess(false);
+      console.error(`Não foi possível encerrar a sessão neste dispositivo: ${errorMessage(error)}`);
+    }
   }
 
   private toggleNumber(number: number): void {
@@ -119,7 +148,23 @@ export class LotofacilApp {
     this.view.renderSavedGames(cards, this.savedGamesStatus, this.savedGamesHasError);
   }
 
-  private downloadHistory(): void {
+  private async downloadHistory(): Promise<void> {
+    if (!this.adminAuthenticated) {
+      return;
+    }
+
+    try {
+      const result = await this.adminAuth.restore();
+      this.adminAuthenticated = result.authenticated;
+      this.view.setAdminAccess(result.authenticated);
+    } catch (error) {
+      this.adminAuthenticated = false;
+      this.view.setAdminAccess(false);
+      console.error(`Não foi possível validar o acesso administrativo: ${errorMessage(error)}`);
+      return;
+    }
+
+    if (!this.adminAuthenticated) return;
     if (!this.history.isReady) return;
     this.view.downloadHistory(this.history.exportJson(), this.history.describe());
   }

@@ -21,9 +21,31 @@ Também é possível abrir `index.html` com a extensão Live Server (Go Live). O
 `js/main.js` é a versão compilada do TypeScript usada pelo simulador. Depois de alterar
 os arquivos em `src/`, atualize-o com `npx tsc`.
 
+## Acesso administrativo
+
+O login fica em `admin.html`, sem link na interface pública. Depois de autenticar com a
+conta administradora do Supabase, o simulador reconhece a sessão neste navegador e mostra
+**Baixar histórico JSON**. A sessão é validada pelo Supabase; o PIN/senha não é gravado
+pelo simulador.
+
+Para configurar:
+
+1. Crie um projeto Supabase no plano gratuito.
+2. Crie a conta administradora em **Authentication → Users** e desative o cadastro público.
+3. Copie a URL do projeto e a chave pública `anon`/publishable nas configurações de API.
+4. Preencha `projectUrl`, `anonKey` e `adminEmail` em `src/AdminAuthConfig.ts`.
+5. Execute `npx tsc` para atualizar os módulos usados pelo Go Live e publique o build.
+
+A chave `anon`/publishable é pública; nunca coloque a `service_role key` ou uma senha no
+código. O histórico JSON continua sendo um arquivo público do site: a autenticação
+controla a exibição do botão, não restringe o acesso direto ao arquivo.
+
 ## Organização do código
 
 - `src/main.ts` inicializa a aplicação.
+- `src/admin.ts` inicializa a tela de login administrativo.
+- `src/AdminAuthRepository.ts` valida e mantém a sessão administrativa no Supabase.
+- `src/AdminAuthConfig.ts` contém os dados públicos de configuração do Supabase.
 - `src/LotofacilApp.ts` coordena as ações e conecta as demais classes.
 - `src/LotofacilGame.ts` cuida da seleção, análise estatística e geração de combinações.
 - `src/HistoryRepository.ts` carrega, sincroniza e exporta o histórico.
@@ -65,6 +87,7 @@ npm run preview
 - Cópia da combinação para a área de transferência.
 - Área de doação via Pix com chave aleatória copiável e QR Code.
 - Atualização incremental do histórico e exportação do JSON sincronizado.
+- Acesso administrativo autenticado para exibir a exportação do histórico.
 
 As faixas são critérios estatísticos configuráveis do simulador; não preveem nem garantem
 premiações.

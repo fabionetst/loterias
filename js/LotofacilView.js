@@ -20,9 +20,12 @@ export class LotofacilView {
     pixCopyButton = this.requireElement("#copy-pix-button");
     pixCopyFeedback = this.requireElement("#pix-copy-feedback");
     historyStatus = this.requireElement("#history-status");
+    adminLogoutButton = this.requireElement("#admin-logout-button");
     downloadHistoryButton = this.requireElement("#download-history-button");
     actions = null;
     currentNumbers = [];
+    adminAuthenticated = false;
+    historyReady = false;
     bind(actions) {
         this.actions = actions;
         this.createNumberButtons();
@@ -31,7 +34,8 @@ export class LotofacilView {
         this.saveButton.addEventListener("click", () => actions.saveCurrent());
         this.copyButton.addEventListener("click", () => void this.copyCombination());
         this.pixCopyButton.addEventListener("click", () => void this.copyPixKey());
-        this.downloadHistoryButton.addEventListener("click", () => actions.downloadHistory());
+        this.downloadHistoryButton.addEventListener("click", () => void actions.downloadHistory());
+        this.adminLogoutButton.addEventListener("click", () => void actions.logoutAdmin());
     }
     renderGame(state) {
         this.currentNumbers = [...state.numbers].sort((first, second) => first - second);
@@ -72,8 +76,15 @@ export class LotofacilView {
     }
     setHistoryStatus(message, ready) {
         this.historyStatus.textContent = message;
+        this.historyReady = ready;
         this.generateButton.disabled = !ready;
-        this.downloadHistoryButton.disabled = !ready;
+        this.downloadHistoryButton.disabled = !ready || !this.adminAuthenticated;
+    }
+    setAdminAccess(authenticated) {
+        this.adminAuthenticated = authenticated;
+        this.adminLogoutButton.hidden = !authenticated;
+        this.downloadHistoryButton.hidden = !authenticated;
+        this.downloadHistoryButton.disabled = !authenticated || !this.historyReady;
     }
     setSelectionHint(message) {
         this.hint.textContent = message;

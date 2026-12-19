@@ -24,6 +24,7 @@ export default defineConfig({
       input: {
         home: resolve(projectRoot, "index.html"),
         lotofacil: resolve(projectRoot, "lotofacil.html"),
+        admin: resolve(projectRoot, "admin.html"),
       },
     },
   },
