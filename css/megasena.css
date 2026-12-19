@@ -1,0 +1,13 @@
+.megasena-page .megasena-number-grid {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.megasena-page .saved-game-tiers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 420px) {
+  .megasena-page .megasena-number-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

@@ -1,4 +1,5 @@
 export const GAME_SIZE = 15;
+export const MAX_NUMBER = 25;
 export const PRIZE_TIERS = [15, 14, 13, 12, 11];
 export function formatNumber(number) {
     return String(number).padStart(2, "0");
@@ -9,7 +10,7 @@ export function combinationKey(numbers) {
 export function errorMessage(error) {
     return error instanceof Error ? error.message : "erro inesperado";
 }
-export function normalizeDraw(raw) {
+export function normalizeDraw(raw, expectedNumberCount = GAME_SIZE, maximumNumber = MAX_NUMBER) {
     if (raw === null || typeof raw !== "object")
         return null;
     const record = raw;
@@ -24,18 +25,18 @@ export function normalizeDraw(raw) {
         return null;
     }
     const dezenas = numbersValue.map(Number);
-    if (dezenas.length !== GAME_SIZE ||
-        new Set(dezenas).size !== GAME_SIZE ||
-        dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > 25)) {
+    if (dezenas.length !== expectedNumberCount ||
+        new Set(dezenas).size !== expectedNumberCount ||
+        dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > maximumNumber)) {
         return null;
     }
     return { concurso, data: dateValue, dezenas: dezenas.sort((a, b) => a - b) };
 }
-export function parseHistory(raw, source) {
+export function parseHistory(raw, source, expectedNumberCount = GAME_SIZE, maximumNumber = MAX_NUMBER) {
     if (!Array.isArray(raw))
         throw new Error(`${source} não contém uma lista de concursos válida.`);
     const records = raw.map((entry, index) => {
-        const draw = normalizeDraw(entry);
+        const draw = normalizeDraw(entry, expectedNumberCount, maximumNumber);
         if (!draw)
             throw new Error(`${source} contém um resultado inválido na posição ${index + 1}.`);
         return draw;

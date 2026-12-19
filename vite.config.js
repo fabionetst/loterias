@@ -17,6 +17,10 @@ export default defineConfig({
           resolve(projectRoot, "data/lotofacil.json"),
           resolve(outputDirectory, "lotofacil.json"),
         );
+        await copyFile(
+          resolve(projectRoot, "data/megasena.json"),
+          resolve(outputDirectory, "megasena.json"),
+        );
         await copyFile(resolve(projectRoot, "robots.txt"), resolve(distDirectory, "robots.txt"));
         await copyFile(resolve(projectRoot, "sitemap.xml"), resolve(distDirectory, "sitemap.xml"));
       },
@@ -27,6 +31,7 @@ export default defineConfig({
       input: {
         home: resolve(projectRoot, "index.html"),
         lotofacil: resolve(projectRoot, "lotofacil.html"),
+        megasena: resolve(projectRoot, "megasena.html"),
         admin: resolve(projectRoot, "admin.html"),
       },
     },

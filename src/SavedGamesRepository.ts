@@ -1,11 +1,16 @@
 import {
   combinationKey,
   errorMessage,
-  GAME_SIZE,
-  PRIZE_TIERS,
   type DrawRecord,
   type SavedGame,
 } from "./Types.js";
+
+export interface SavedGamesRepositoryConfig {
+  storageKey: string;
+  gameSize: number;
+  maximumNumber: number;
+  prizeTiers: readonly number[];
+}
 
 export interface SavedGamesLoadResult {
   message: string;
@@ -17,11 +22,11 @@ export type SaveGameResult =
   | { status: "duplicate" }
   | { status: "error"; message: string };
 
-const SAVED_GAMES_STORAGE_KEY = "lotofacil-jogos-salvos-v1";
-
 export class SavedGamesRepository {
   private games: SavedGame[] = [];
   private loadError: string | null = null;
+
+  constructor(private readonly config: SavedGamesRepositoryConfig) {}
 
   get all(): readonly SavedGame[] {
     return this.games;
@@ -29,7 +34,7 @@ export class SavedGamesRepository {
 
   load(): SavedGamesLoadResult {
     try {
-      const stored = window.localStorage.getItem(SAVED_GAMES_STORAGE_KEY);
+      const stored = window.localStorage.getItem(this.config.storageKey);
       this.games = stored ? this.parse(JSON.parse(stored) as unknown) : [];
       this.loadError = null;
       return {
@@ -55,8 +60,11 @@ export class SavedGamesRepository {
     }
 
     const dezenas = [...numbers].sort((first, second) => first - second);
-    if (dezenas.length !== GAME_SIZE) {
-      return { status: "error", message: "Selecione 15 dezenas antes de salvar o jogo." };
+    if (dezenas.length !== this.config.gameSize) {
+      return {
+        status: "error",
+        message: `Selecione ${this.config.gameSize} dezenas antes de salvar o jogo.`,
+      };
     }
 
     const key = combinationKey(dezenas);
@@ -66,7 +74,7 @@ export class SavedGamesRepository {
 
     const nextGames = [{ dezenas, salvoEm: new Date().toISOString() }, ...this.games];
     try {
-      window.localStorage.setItem(SAVED_GAMES_STORAGE_KEY, JSON.stringify(nextGames));
+      window.localStorage.setItem(this.config.storageKey, JSON.stringify(nextGames));
     } catch (error) {
       return { status: "error", message: `Não foi possível salvar este jogo: ${errorMessage(error)}` };
     }
@@ -77,7 +85,7 @@ export class SavedGamesRepository {
 
   countPrizeTiers(numbers: readonly number[], history: readonly DrawRecord[]): ReadonlyMap<number, number> {
     const counts = new Map<number, number>();
-    for (const tier of PRIZE_TIERS) counts.set(tier, 0);
+    for (const tier of this.config.prizeTiers) counts.set(tier, 0);
 
     for (const draw of history) {
       const drawnNumbers = new Set(draw.dezenas);
@@ -110,11 +118,13 @@ export class SavedGamesRepository {
 
       const dezenas = record.dezenas.map(Number);
       if (
-        dezenas.length !== GAME_SIZE ||
-        new Set(dezenas).size !== GAME_SIZE ||
-        dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > 25)
+        dezenas.length !== this.config.gameSize ||
+        new Set(dezenas).size !== this.config.gameSize ||
+        dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > this.config.maximumNumber)
       ) {
-        throw new Error(`O jogo salvo ${index + 1} não contém 15 dezenas válidas.`);
+        throw new Error(
+          `O jogo salvo ${index + 1} não contém ${this.config.gameSize} dezenas válidas.`,
+        );
       }
 
       const game = { dezenas: dezenas.sort((first, second) => first - second), salvoEm: record.salvoEm };

@@ -1,11 +1,17 @@
 import {
   formatNumber,
-  GAME_SIZE,
-  PRIZE_TIERS,
   type SavedGame,
   type SavedGameCard,
   type Statistic,
 } from "./Types.js";
+
+export interface LotteryViewConfig {
+  numberCount: number;
+  gameSize: number;
+  prizeTiers: readonly number[];
+  rangeLabel: string;
+  dataFilePath: string;
+}
 
 export interface GameViewState {
   numbers: readonly number[];
@@ -15,7 +21,7 @@ export interface GameViewState {
   historyReady: boolean;
 }
 
-export interface LotofacilViewActions {
+export interface LotteryViewActions {
   toggleNumber(number: number): void;
   clearSelection(): void;
   generate(): void;
@@ -25,7 +31,7 @@ export interface LotofacilViewActions {
   logoutAdmin(): Promise<void>;
 }
 
-export class LotofacilView {
+export class LotteryView {
   private readonly grid = this.requireElement<HTMLDivElement>("#number-grid");
   private readonly picker = this.requireElement<HTMLElement>(".picker-card");
   private readonly count = this.requireElement<HTMLElement>("#selection-count");
@@ -51,12 +57,14 @@ export class LotofacilView {
   private readonly downloadHistoryButton =
     this.requireElement<HTMLButtonElement>("#download-history-button");
 
-  private actions: LotofacilViewActions | null = null;
+  private actions: LotteryViewActions | null = null;
   private currentNumbers: number[] = [];
   private adminAuthenticated = false;
   private historyReady = false;
 
-  bind(actions: LotofacilViewActions): void {
+  constructor(private readonly config: LotteryViewConfig) {}
+
+  bind(actions: LotteryViewActions): void {
     this.actions = actions;
     this.createNumberButtons();
     this.clearButton.addEventListener("click", () => actions.clearSelection());
@@ -86,8 +94,8 @@ export class LotofacilView {
     }
 
     this.generateButton.disabled = !state.historyReady;
-    this.saveButton.disabled = this.currentNumbers.length !== GAME_SIZE;
-    this.copyButton.disabled = this.currentNumbers.length !== GAME_SIZE;
+    this.saveButton.disabled = this.currentNumbers.length !== this.config.gameSize;
+    this.copyButton.disabled = this.currentNumbers.length !== this.config.gameSize;
     this.renderSummary(state);
   }
 
@@ -158,11 +166,11 @@ export class LotofacilView {
     const objectUrl = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = "lotofacil.json";
+    link.download = this.config.dataFilePath.split("/").at(-1) ?? "historico.json";
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     this.setHistoryStatus(
-      `${description} JSON baixado; substitua data/lotofacil.json manualmente para atualizar a base do projeto.`,
+      `${description} JSON baixado; substitua ${this.config.dataFilePath} manualmente para atualizar a base do projeto.`,
       true,
     );
   }
@@ -174,7 +182,7 @@ export class LotofacilView {
   }
 
   private createNumberButtons(): void {
-    for (let number = 1; number <= 25; number += 1) {
+    for (let number = 1; number <= this.config.numberCount; number += 1) {
       const button = document.createElement("button");
       button.className = "number-button";
       button.type = "button";
@@ -204,8 +212,8 @@ export class LotofacilView {
       this.result.append(ball);
     }
 
-    if (state.numbers.length < GAME_SIZE) {
-      const missing = GAME_SIZE - state.numbers.length;
+    if (state.numbers.length < this.config.gameSize) {
+      const missing = this.config.gameSize - state.numbers.length;
       this.message.textContent = `Faltam ${missing} ${missing === 1 ? "dezena" : "dezenas"} para completar.`;
       return;
     }
@@ -232,10 +240,10 @@ export class LotofacilView {
       placeholder.textContent =
         !historyReady
           ? "Carregando o histórico para analisar as dezenas."
-          : "Marque 15 dezenas para conferir as estatísticas.";
+          : `Marque ${this.config.gameSize} dezenas para conferir as estatísticas.`;
       this.statisticsGrid.append(placeholder);
       this.statisticsWarning.className = "stats-warning is-neutral";
-      this.statisticsWarning.textContent = "A análise considera jogos completos de 15 dezenas.";
+      this.statisticsWarning.textContent = `A análise considera jogos completos de ${this.config.gameSize} dezenas.`;
       return;
     }
 
@@ -257,7 +265,7 @@ export class LotofacilView {
 
       const target = document.createElement("span");
       target.className = "stat-target";
-      target.textContent = `ideal ${statistic.minimum}–${statistic.maximum}`;
+      target.textContent = `${this.config.rangeLabel} ${statistic.minimum}–${statistic.maximum}`;
 
       item.append(label, value, target);
       this.statisticsGrid.append(item);
@@ -272,7 +280,7 @@ export class LotofacilView {
         : `Fora da faixa: ${outsideStatistics
             .map(
               (statistic) =>
-                `${statistic.label} (${statistic.value}; ideal ${statistic.minimum}–${statistic.maximum})`,
+                `${statistic.label} (${statistic.value}; ${this.config.rangeLabel} ${statistic.minimum}–${statistic.maximum})`,
             )
             .join(", ")}.`;
   }
@@ -321,7 +329,7 @@ export class LotofacilView {
     if (scores) {
       const tiers = document.createElement("div");
       tiers.className = "saved-game-tiers";
-      for (const tier of PRIZE_TIERS) {
+      for (const tier of this.config.prizeTiers) {
         const tierElement = document.createElement("div");
         tierElement.className = "saved-game-tier";
 
@@ -340,7 +348,7 @@ export class LotofacilView {
   }
 
   private async copyCombination(): Promise<void> {
-    if (this.currentNumbers.length !== GAME_SIZE) return;
+    if (this.currentNumbers.length !== this.config.gameSize) return;
 
     const combination = this.currentNumbers.map(formatNumber).join(" - ");
     try {

@@ -1,8 +1,11 @@
-import { combinationKey, GAME_SIZE, type DrawRecord, type Statistic } from "./Types.js";
-
-export type GenerationResult =
-  | { success: true; numbers: number[] }
-  | { success: false; message: string };
+import {
+  combinationKey,
+  GAME_SIZE,
+  type DrawRecord,
+  type GenerationResult,
+  type LotteryGameModel,
+  type Statistic,
+} from "./Types.js";
 
 const NUMBERS = Array.from({ length: 25 }, (_, index) => index + 1);
 const FRAME_NUMBERS = new Set([1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23, 24, 25]);
@@ -10,7 +13,7 @@ const PRIME_NUMBERS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);
 const FIBONACCI_NUMBERS = new Set([1, 2, 3, 5, 8, 13, 21]);
 const MULTIPLES_OF_THREE = new Set([3, 6, 9, 12, 15, 18, 21, 24]);
 
-export class LotofacilGame {
+export class LotofacilGame implements LotteryGameModel {
   private readonly selected = new Set<number>();
   private readonly generatedCombinations = new Set<string>();
 

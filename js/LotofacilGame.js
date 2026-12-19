@@ -1,4 +1,4 @@
-import { combinationKey, GAME_SIZE } from "./Types.js";
+import { combinationKey, GAME_SIZE, } from "./Types.js";
 const NUMBERS = Array.from({ length: 25 }, (_, index) => index + 1);
 const FRAME_NUMBERS = new Set([1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23, 24, 25]);
 const PRIME_NUMBERS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);

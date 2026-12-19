@@ -12,12 +12,21 @@ export interface HistoryInitialization {
   message: string;
 }
 
-const HISTORY_STORAGE_KEY = "lotofacil-historico-v1";
-const HISTORY_API_URL = "https://loteriascaixa-api.herokuapp.com/api/lotofacil";
+export interface HistoryRepositoryConfig {
+  storageKey: string;
+  dataPath: string;
+  apiSlug: string;
+  gameSize: number;
+  maximumNumber: number;
+}
+
+const HISTORY_API_BASE = "https://loteriascaixa-api.herokuapp.com/api";
 
 export class HistoryRepository {
   private draws: DrawRecord[] = [];
   private drawnCombinations = new Map<string, number>();
+
+  constructor(private readonly config: HistoryRepositoryConfig) {}
 
   get records(): readonly DrawRecord[] {
     return this.draws;
@@ -94,20 +103,37 @@ export class HistoryRepository {
   }
 
   private async loadSeedHistory(): Promise<DrawRecord[]> {
-    const response = await fetch("./data/lotofacil.json", { cache: "no-store" });
+    const response = await fetch(this.config.dataPath, { cache: "no-store" });
     if (!response.ok) {
-      throw new Error(`Não foi possível carregar data/lotofacil.json (HTTP ${response.status}).`);
+      throw new Error(`Não foi possível carregar ${this.config.dataPath} (HTTP ${response.status}).`);
     }
-    return parseHistory(await response.json(), "O arquivo de histórico");
+    return parseHistory(
+      await response.json(),
+      "O arquivo de histórico",
+      this.config.gameSize,
+      this.config.maximumNumber,
+    );
   }
 
   private loadCachedHistory(): DrawRecord[] {
-    const saved = window.localStorage.getItem(HISTORY_STORAGE_KEY);
-    return saved ? parseHistory(JSON.parse(saved) as unknown, "O cache do navegador") : [];
+    const saved = window.localStorage.getItem(this.config.storageKey);
+    return saved
+      ? parseHistory(
+          JSON.parse(saved) as unknown,
+          "O cache do navegador",
+          this.config.gameSize,
+          this.config.maximumNumber,
+        )
+      : [];
   }
 
   private async synchronize(): Promise<string> {
-    const latest = normalizeDraw(await this.fetchJson(`${HISTORY_API_URL}/latest`));
+    const historyApiUrl = `${HISTORY_API_BASE}/${this.config.apiSlug}`;
+    const latest = normalizeDraw(
+      await this.fetchJson(`${historyApiUrl}/latest`),
+      this.config.gameSize,
+      this.config.maximumNumber,
+    );
     if (!latest) throw new Error("A API retornou um resultado mais recente inválido.");
 
     const currentLatest = this.draws.at(-1);
@@ -118,7 +144,11 @@ export class HistoryRepository {
 
     const incoming: DrawRecord[] = [];
     for (let contest = currentLatest.concurso + 1; contest < latest.concurso; contest += 1) {
-      const draw = normalizeDraw(await this.fetchJson(`${HISTORY_API_URL}/${contest}`));
+      const draw = normalizeDraw(
+        await this.fetchJson(`${historyApiUrl}/${contest}`),
+        this.config.gameSize,
+        this.config.maximumNumber,
+      );
       if (!draw || draw.concurso !== contest) {
         throw new Error(`A API não retornou corretamente o concurso ${contest}.`);
       }
@@ -167,7 +197,7 @@ export class HistoryRepository {
 
   private persistCache(): string | null {
     try {
-      window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(this.draws));
+      window.localStorage.setItem(this.config.storageKey, JSON.stringify(this.draws));
       return null;
     } catch (error) {
       return errorMessage(error);

@@ -1,4 +1,5 @@
 export const GAME_SIZE = 15;
+export const MAX_NUMBER = 25;
 export const PRIZE_TIERS = [15, 14, 13, 12, 11] as const;
 
 export interface DrawRecord {
@@ -12,6 +13,20 @@ export interface Statistic {
   value: number;
   minimum: number;
   maximum: number;
+}
+
+export type GenerationResult =
+  | { success: true; numbers: number[] }
+  | { success: false; message: string };
+
+export interface LotteryGameModel {
+  readonly numbers: number[];
+  toggle(number: number): boolean;
+  clear(): void;
+  select(numbers: readonly number[]): void;
+  wasGenerated(numbers: readonly number[]): boolean;
+  analyze(numbers: readonly number[], history: readonly DrawRecord[]): Statistic[] | null;
+  generate(history: readonly DrawRecord[]): GenerationResult;
 }
 
 export interface SavedGame {
@@ -37,7 +52,11 @@ export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "erro inesperado";
 }
 
-export function normalizeDraw(raw: unknown): DrawRecord | null {
+export function normalizeDraw(
+  raw: unknown,
+  expectedNumberCount = GAME_SIZE,
+  maximumNumber = MAX_NUMBER,
+): DrawRecord | null {
   if (raw === null || typeof raw !== "object") return null;
 
   const record = raw as Record<string, unknown>;
@@ -55,9 +74,9 @@ export function normalizeDraw(raw: unknown): DrawRecord | null {
 
   const dezenas = numbersValue.map(Number);
   if (
-    dezenas.length !== GAME_SIZE ||
-    new Set(dezenas).size !== GAME_SIZE ||
-    dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > 25)
+    dezenas.length !== expectedNumberCount ||
+    new Set(dezenas).size !== expectedNumberCount ||
+    dezenas.some((number) => !Number.isInteger(number) || number < 1 || number > maximumNumber)
   ) {
     return null;
   }
@@ -65,11 +84,16 @@ export function normalizeDraw(raw: unknown): DrawRecord | null {
   return { concurso, data: dateValue, dezenas: dezenas.sort((a, b) => a - b) };
 }
 
-export function parseHistory(raw: unknown, source: string): DrawRecord[] {
+export function parseHistory(
+  raw: unknown,
+  source: string,
+  expectedNumberCount = GAME_SIZE,
+  maximumNumber = MAX_NUMBER,
+): DrawRecord[] {
   if (!Array.isArray(raw)) throw new Error(`${source} não contém uma lista de concursos válida.`);
 
   const records = raw.map((entry, index) => {
-    const draw = normalizeDraw(entry);
+    const draw = normalizeDraw(entry, expectedNumberCount, maximumNumber);
     if (!draw) throw new Error(`${source} contém um resultado inválido na posição ${index + 1}.`);
     return draw;
   });

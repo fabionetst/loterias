@@ -1,19 +1,52 @@
 import { AdminAuthRepository } from "./AdminAuthRepository.js";
-import { HistoryRepository } from "./HistoryRepository.js";
-import { LotofacilGame } from "./LotofacilGame.js";
-import { SavedGamesRepository } from "./SavedGamesRepository.js";
-import { errorMessage, type SavedGame } from "./Types.js";
-import { LotofacilView } from "./LotofacilView.js";
+import { HistoryRepository, type HistoryRepositoryConfig } from "./HistoryRepository.js";
+import {
+  SavedGamesRepository,
+  type SavedGamesRepositoryConfig,
+} from "./SavedGamesRepository.js";
+import {
+  errorMessage,
+  type LotteryGameModel,
+  type SavedGame,
+} from "./Types.js";
+import { LotteryView, type LotteryViewConfig } from "./LotteryView.js";
 
-export class LotofacilApp {
-  private readonly history = new HistoryRepository();
+export interface LotteryAppConfig extends HistoryRepositoryConfig {
+  numberCount: number;
+  prizeTiers: readonly number[];
+  rangeLabel: string;
+  dataFilePath: string;
+  savedGamesStorageKey: string;
+}
+
+export class LotteryApp {
+  private readonly history: HistoryRepository;
   private readonly adminAuth = new AdminAuthRepository();
-  private readonly game = new LotofacilGame();
-  private readonly savedGames = new SavedGamesRepository();
-  private readonly view = new LotofacilView();
+  private readonly savedGames: SavedGamesRepository;
+  private readonly view: LotteryView;
   private savedGamesStatus = "Nenhum jogo salvo ainda.";
   private savedGamesHasError = false;
   private adminAuthenticated = false;
+
+  constructor(
+    private readonly game: LotteryGameModel,
+    private readonly config: LotteryAppConfig,
+  ) {
+    this.history = new HistoryRepository(config);
+    this.savedGames = new SavedGamesRepository({
+      storageKey: config.savedGamesStorageKey,
+      gameSize: config.gameSize,
+      maximumNumber: config.maximumNumber,
+      prizeTiers: config.prizeTiers,
+    } satisfies SavedGamesRepositoryConfig);
+    this.view = new LotteryView({
+      numberCount: config.numberCount,
+      gameSize: config.gameSize,
+      prizeTiers: config.prizeTiers,
+      rangeLabel: config.rangeLabel,
+      dataFilePath: config.dataFilePath,
+    } satisfies LotteryViewConfig);
+  }
 
   start(): void {
     this.view.bind({
@@ -61,7 +94,7 @@ export class LotofacilApp {
 
   private toggleNumber(number: number): void {
     if (!this.game.toggle(number)) {
-      this.view.setSelectionHint("Você já marcou o limite de 15 dezenas.");
+      this.view.setSelectionHint(`Você já marcou o limite de ${this.config.gameSize} dezenas.`);
       return;
     }
 
