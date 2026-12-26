@@ -20,6 +20,7 @@ export interface GameViewState {
   statistics: readonly Statistic[] | null;
   previousContest: number | undefined;
   wasGenerated: boolean;
+  isSaved: boolean;
   historyReady: boolean;
 }
 
@@ -30,6 +31,8 @@ export interface LotteryViewActions {
   mirror(): void;
   saveCurrent(): void;
   loadSaved(game: SavedGame): void;
+  toggleUsed(game: SavedGame): void;
+  removeSaved(game: SavedGame): void;
   downloadHistory(): Promise<void>;
   logoutAdmin(): Promise<void>;
 }
@@ -105,7 +108,11 @@ export class LotteryView {
     }
 
     this.generateButton.disabled = !state.historyReady;
-    this.saveButton.disabled = this.currentNumbers.length !== this.config.gameSize;
+    this.saveButton.disabled =
+      this.currentNumbers.length !== this.config.gameSize || state.isSaved;
+    this.saveButton.textContent = state.isSaved ? "Jogo salvo" : "Salvar jogo";
+    this.saveButton.classList.toggle("is-saved", state.isSaved);
+    this.saveButton.setAttribute("aria-label", state.isSaved ? "Jogo salvo" : "Salvar jogo");
     this.copyButton.disabled = this.currentNumbers.length !== this.config.gameSize;
     if (this.mirrorButton) {
       this.mirrorButton.disabled = this.currentNumbers.length !== this.config.gameSize;
@@ -304,6 +311,7 @@ export class LotteryView {
     const { game, scores } = cardData;
     const card = document.createElement("article");
     card.className = "saved-game-card";
+    card.classList.toggle("is-used", game.usado);
 
     const date = document.createElement("p");
     date.className = "saved-game-date";
@@ -329,10 +337,41 @@ export class LotteryView {
 
     const loadHint = document.createElement("span");
     loadHint.className = "saved-game-load-hint";
-    loadHint.textContent = "Carregar no volante";
+    loadHint.textContent = game.usado
+      ? `Jogo usado${game.usadoEm ? ` em ${new Date(game.usadoEm).toLocaleDateString("pt-BR")}` : ""} - carregar novamente`
+      : "Carregar no volante";
     loadButton.append(numbers, loadHint);
     loadButton.addEventListener("click", () => this.actions?.loadSaved(game));
-    card.append(loadButton);
+
+    const usedButton = document.createElement("button");
+    usedButton.className = "saved-game-used";
+    usedButton.type = "button";
+    usedButton.textContent = game.usado ? "Desmarcar uso" : "Marcar como usado";
+    usedButton.setAttribute(
+      "aria-pressed",
+      String(game.usado),
+    );
+    usedButton.addEventListener("click", () => this.actions?.toggleUsed(game));
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "saved-game-remove";
+    removeButton.type = "button";
+    removeButton.textContent = "Remover";
+    removeButton.setAttribute(
+      "aria-label",
+      `Remover jogo ${game.dezenas.map(formatNumber).join(", ")}`,
+    );
+    removeButton.addEventListener("click", () => this.actions?.removeSaved(game));
+
+    const cardActions = document.createElement("div");
+    cardActions.className = "saved-game-actions";
+    cardActions.append(loadButton);
+
+    const managementActions = document.createElement("div");
+    managementActions.className = "saved-game-management-actions";
+    managementActions.append(usedButton, removeButton);
+    cardActions.append(managementActions);
+    card.append(cardActions);
 
     const scoreTitle = document.createElement("p");
     scoreTitle.className = "saved-game-score-title";

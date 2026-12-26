@@ -52,6 +52,45 @@ export class SavedGamesRepository {
     }
   }
 
+  has(numbers: readonly number[]): boolean {
+    const key = combinationKey(numbers);
+    return this.games.some((game) => combinationKey(game.dezenas) === key);
+  }
+
+  toggleUsed(game: SavedGame): SaveGameResult {
+    const key = combinationKey(game.dezenas);
+    const nextGames = this.games.map((savedGame) =>
+      combinationKey(savedGame.dezenas) === key
+        ? game.usado
+          ? { ...savedGame, usado: false, usadoEm: undefined }
+          : { ...savedGame, usado: true, usadoEm: new Date().toISOString() }
+        : savedGame,
+    );
+
+    try {
+      window.localStorage.setItem(this.config.storageKey, JSON.stringify(nextGames));
+    } catch (error) {
+      return { status: "error", message: `Não foi possível marcar este jogo como usado: ${errorMessage(error)}` };
+    }
+
+    this.games = nextGames;
+    return { status: "saved" };
+  }
+
+  remove(game: SavedGame): SaveGameResult {
+    const key = combinationKey(game.dezenas);
+    const nextGames = this.games.filter((savedGame) => combinationKey(savedGame.dezenas) !== key);
+
+    try {
+      window.localStorage.setItem(this.config.storageKey, JSON.stringify(nextGames));
+    } catch (error) {
+      return { status: "error", message: `Não foi possível remover este jogo: ${errorMessage(error)}` };
+    }
+
+    this.games = nextGames;
+    return { status: "saved" };
+  }
+
   save(numbers: readonly number[]): SaveGameResult {
     if (this.loadError) {
       return {
@@ -73,7 +112,7 @@ export class SavedGamesRepository {
       return { status: "duplicate" };
     }
 
-    const nextGames = [{ dezenas, salvoEm: new Date().toISOString() }, ...this.games];
+    const nextGames = [{ dezenas, salvoEm: new Date().toISOString(), usado: false }, ...this.games];
     try {
       window.localStorage.setItem(this.config.storageKey, JSON.stringify(nextGames));
     } catch (error) {
@@ -133,7 +172,15 @@ export class SavedGamesRepository {
         );
       }
 
-      const game = { dezenas: dezenas.sort((first, second) => first - second), salvoEm: record.salvoEm };
+      const usedAt = typeof record.usadoEm === "string" && !Number.isNaN(Date.parse(record.usadoEm))
+        ? record.usadoEm
+        : undefined;
+      const game: SavedGame = {
+        dezenas: dezenas.sort((first, second) => first - second),
+        salvoEm: record.salvoEm,
+        usado: record.usado === true,
+        ...(usedAt ? { usadoEm: usedAt } : {}),
+      };
       gamesByCombination.set(combinationKey(game.dezenas), game);
     }
 

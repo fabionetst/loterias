@@ -119,7 +119,11 @@ npm run preview
   histórico de 20 dezenas é usado para conferir jogos de 50 dezenas.
 - Salvamento local de jogos gerados ou selecionados manualmente; a lista é restaurada ao
   reabrir a página e mostra os acertos nas faixas de premiação de cada loteria.
+- Após salvar uma combinação, o botão passa a mostrar **Jogo salvo** até que as dezenas sejam alteradas.
+- Os jogos salvos são apresentados em uma área com scroll interno quando a quantidade excede o espaço visível.
 - Cada jogo salvo pode ser carregado novamente no volante para visualizar ou editar as dezenas.
+- A pessoa pode marcar ou desmarcar separadamente cada jogo como usado, sem que o carregamento no volante altere esse estado.
+- Cada jogo salvo pode ser removido individualmente da lista pelo botão **Remover**.
 - Na Lotofácil, aviso visual quando o jogo completo está fora das faixas: soma 170–220, 7–9 ímpares,
   6–8 pares, 8–10 repetidas do último concurso, 9–11 dezenas de moldura, 4–7 primos,
   3–5 Fibonacci e 4–6 múltiplos de 3.

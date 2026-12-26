@@ -60,6 +60,8 @@ export class LotteryApp {
       mirror: () => this.mirror(),
       saveCurrent: () => this.saveCurrent(),
       loadSaved: (game) => this.loadSaved(game),
+      toggleUsed: (game) => this.toggleUsed(game),
+      removeSaved: (game) => this.removeSaved(game),
       downloadHistory: () => this.downloadHistory(),
       logoutAdmin: () => this.logoutAdmin(),
     });
@@ -139,6 +141,7 @@ export class LotteryApp {
     const result = this.savedGames.save(this.game.numbers);
     if (result.status === "duplicate") {
       this.view.setSavedGamesStatus("Esse jogo já está salvo na lista.", false);
+      this.renderGame();
       return;
     }
 
@@ -150,6 +153,7 @@ export class LotteryApp {
     this.savedGamesStatus = "Jogo salvo neste navegador.";
     this.savedGamesHasError = false;
     this.renderSavedGames();
+    this.renderGame();
   }
 
   private loadSaved(game: SavedGame): void {
@@ -158,6 +162,35 @@ export class LotteryApp {
     this.renderGame();
     this.view.setSelectionHint("Jogo salvo carregado no volante.");
     this.view.scrollToPicker();
+  }
+
+  private toggleUsed(game: SavedGame): void {
+    const result = this.savedGames.toggleUsed(game);
+    if (result.status === "error") {
+      this.savedGamesStatus = result.message;
+      this.savedGamesHasError = true;
+    } else {
+      this.savedGamesStatus = game.usado
+        ? "Jogo desmarcado como usado."
+        : "Jogo marcado como usado.";
+      this.savedGamesHasError = false;
+    }
+
+    this.renderSavedGames();
+  }
+
+  private removeSaved(game: SavedGame): void {
+    const result = this.savedGames.remove(game);
+    if (result.status === "error") {
+      this.savedGamesStatus = result.message;
+      this.savedGamesHasError = true;
+    } else {
+      this.savedGamesStatus = "Jogo removido da lista.";
+      this.savedGamesHasError = false;
+    }
+
+    this.renderSavedGames();
+    this.renderGame();
   }
 
   private async initializeHistory(): Promise<void> {
@@ -182,6 +215,7 @@ export class LotteryApp {
       statistics: this.game.analyze(numbers, this.history.records),
       previousContest: this.history.findDrawnContest(numbers),
       wasGenerated: this.game.wasGenerated(numbers),
+      isSaved: this.savedGames.has(numbers),
       historyReady: this.history.isReady,
     });
   }

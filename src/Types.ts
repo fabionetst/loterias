@@ -33,6 +33,8 @@ export interface LotteryGameModel {
 export interface SavedGame {
   dezenas: number[];
   salvoEm: string;
+  usado: boolean;
+  usadoEm?: string;
 }
 
 export interface SavedGameCard {
