@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "update-histories": "node scripts/update-histories.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

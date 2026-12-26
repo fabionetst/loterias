@@ -72,6 +72,11 @@ Como o Go Live serve apenas arquivos estáticos, o navegador não pode sobrescre
 do projeto. Use **Baixar histórico JSON** e substitua o arquivo correspondente em `data/`
 manualmente para persistir os novos concursos no projeto.
 
+Os arquivos também podem ser atualizados automaticamente pelo GitHub Actions. O workflow
+`.github/workflows/update-histories.yml` consulta a API pública uma vez por dia às 12:30 UTC,
+atualiza os JSON necessários e confirma as alterações no ramo padrão. Também é possível
+executar a atualização manualmente pela aba **Actions** ou localmente com `npm run update-histories`.
+
 ## Estatísticas da Mega-Sena
 
 O volante permite escolher 6 dezenas entre 01 e 60. As faixas de soma, pares e ímpares,
