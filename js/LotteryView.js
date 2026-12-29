@@ -24,10 +24,15 @@ export class LotteryView {
     historyStatus = this.requireElement("#history-status");
     adminLogoutButton = this.requireElement("#admin-logout-button");
     downloadHistoryButton = this.requireElement("#download-history-button");
+    statisticsPeriodInput = this.requireElement("#stats-period-input");
+    statisticsUpdateButton = this.requireElement("#stats-update-button");
+    statisticsPeriodLabel = this.requireElement("#stats-period-label");
     actions = null;
     currentNumbers = [];
     adminAuthenticated = false;
     historyReady = false;
+    statisticsContestCount = null;
+    statisticsTotalCount = 0;
     constructor(config) {
         this.config = config;
     }
@@ -50,6 +55,22 @@ export class LotteryView {
         this.pixCopyButton.addEventListener("click", () => void this.copyPixKey());
         this.downloadHistoryButton.addEventListener("click", () => void actions.downloadHistory());
         this.adminLogoutButton.addEventListener("click", () => void actions.logoutAdmin());
+        this.statisticsUpdateButton.addEventListener("click", () => {
+            const contestCount = Number(this.statisticsPeriodInput.value);
+            if (Number.isInteger(contestCount) && contestCount > 0) {
+                actions.updateStatistics(contestCount);
+            }
+            else {
+                this.statisticsPeriodLabel.textContent =
+                    "Informe uma quantidade inteira maior que zero.";
+            }
+        });
+        this.statisticsPeriodInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                this.statisticsUpdateButton.click();
+            }
+        });
     }
     renderGame(state) {
         this.currentNumbers = [...state.numbers].sort((first, second) => first - second);
@@ -100,6 +121,19 @@ export class LotteryView {
         this.historyReady = ready;
         this.generateButton.disabled = !ready;
         this.downloadHistoryButton.disabled = !ready || !this.adminAuthenticated;
+    }
+    setStatisticsPeriod(totalContests, selectedContests) {
+        this.statisticsTotalCount = totalContests;
+        this.statisticsContestCount =
+            totalContests > 0 ? Math.min(selectedContests, totalContests) : null;
+        this.statisticsPeriodInput.max = String(totalContests);
+        this.statisticsPeriodInput.disabled = totalContests === 0;
+        this.statisticsUpdateButton.disabled = totalContests === 0;
+        this.statisticsPeriodInput.value = String(selectedContests);
+        this.statisticsPeriodLabel.textContent =
+            totalContests > 0
+                ? `Analisar últimos ${this.statisticsContestCount} de ${totalContests} concursos`
+                : "Analisar últimos concursos";
     }
     setAdminAccess(authenticated) {
         this.adminAuthenticated = authenticated;
@@ -193,7 +227,10 @@ export class LotteryView {
                     : `Marque ${this.config.gameSize} dezenas para conferir as estatísticas.`;
             this.statisticsGrid.append(placeholder);
             this.statisticsWarning.className = "stats-warning is-neutral";
-            this.statisticsWarning.textContent = `A análise considera jogos completos de ${this.config.gameSize} dezenas.`;
+            this.statisticsWarning.textContent =
+                this.statisticsContestCount && this.statisticsContestCount > 0
+                    ? `Estatísticas atualizadas com os últimos ${this.statisticsContestCount} concursos. Marque ${this.config.gameSize} dezenas para conferir.`
+                    : `A análise considera jogos completos de ${this.config.gameSize} dezenas.`;
             return;
         }
         const outsideStatistics = [];
@@ -216,11 +253,11 @@ export class LotteryView {
         }
         this.statisticsWarning.className = `stats-warning ${outsideStatistics.length === 0 ? "is-within-range" : "is-outside-range"}`;
         this.statisticsWarning.textContent =
-            outsideStatistics.length === 0
+            `${this.statisticsContestCount ? `Estatísticas recalculadas com os últimos ${this.statisticsContestCount} concursos. ` : ""}${outsideStatistics.length === 0
                 ? "Todas as estatísticas estão dentro das faixas definidas."
                 : `Fora da faixa: ${outsideStatistics
                     .map((statistic) => `${statistic.label} (${statistic.value}; ${this.config.rangeLabel} ${statistic.minimum}–${statistic.maximum})`)
-                    .join(", ")}.`;
+                    .join(", ")}.`}`;
     }
     createSavedGameCard(cardData) {
         const { game, scores } = cardData;

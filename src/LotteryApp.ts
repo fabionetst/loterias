@@ -6,6 +6,7 @@ import {
 } from "./SavedGamesRepository.js";
 import {
   errorMessage,
+  type DrawRecord,
   type LotteryGameModel,
   type SavedGame,
 } from "./Types.js";
@@ -28,6 +29,7 @@ export class LotteryApp {
   private savedGamesStatus = "Nenhum jogo salvo ainda.";
   private savedGamesHasError = false;
   private adminAuthenticated = false;
+  private statisticsContestCount: number | null = null;
 
   constructor(
     private readonly game: LotteryGameModel,
@@ -64,6 +66,7 @@ export class LotteryApp {
       removeSaved: (game) => this.removeSaved(game),
       downloadHistory: () => this.downloadHistory(),
       logoutAdmin: () => this.logoutAdmin(),
+      updateStatistics: (contestCount) => this.updateStatistics(contestCount),
     });
 
     const savedGamesResult = this.savedGames.load();
@@ -116,7 +119,7 @@ export class LotteryApp {
   }
 
   private generate(): void {
-    const result = this.game.generate(this.history.records);
+    const result = this.game.generate(this.getStatisticsHistory());
     if (!result.success) {
       this.view.setResultMessage(result.message);
       return;
@@ -208,15 +211,38 @@ export class LotteryApp {
     this.renderSavedGames();
   }
 
+  private updateStatistics(contestCount: number): void {
+    if (!this.history.isReady) return;
+    const total = this.history.records.length;
+    this.statisticsContestCount =
+      Number.isInteger(contestCount) && contestCount > 0
+        ? Math.min(contestCount, total)
+        : total;
+    this.view.setStatisticsPeriod(total, this.statisticsContestCount);
+    this.renderGame();
+  }
+
+  private getStatisticsHistory(): readonly DrawRecord[] {
+    if (this.statisticsContestCount === null) return this.history.records;
+    return this.history.records.slice(-this.statisticsContestCount);
+  }
+
   private renderGame(): void {
     const numbers = this.game.numbers;
+    const statisticsHistory = this.getStatisticsHistory();
+    this.view.setStatisticsPeriod(
+      this.history.records.length,
+      this.statisticsContestCount ?? this.history.records.length,
+    );
     this.view.renderGame({
       numbers,
-      statistics: this.game.analyze(numbers, this.history.records),
+      statistics: this.game.analyze(numbers, statisticsHistory),
       previousContest: this.history.findDrawnContest(numbers),
       wasGenerated: this.game.wasGenerated(numbers),
       isSaved: this.savedGames.has(numbers),
       historyReady: this.history.isReady,
+      statisticsContestCount: this.statisticsContestCount,
+      statisticsTotalCount: this.history.records.length,
     });
   }
 

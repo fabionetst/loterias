@@ -22,6 +22,8 @@ export interface GameViewState {
   wasGenerated: boolean;
   isSaved: boolean;
   historyReady: boolean;
+  statisticsContestCount: number | null;
+  statisticsTotalCount: number;
 }
 
 export interface LotteryViewActions {
@@ -35,6 +37,7 @@ export interface LotteryViewActions {
   removeSaved(game: SavedGame): void;
   downloadHistory(): Promise<void>;
   logoutAdmin(): Promise<void>;
+  updateStatistics(contestCount: number): void;
 }
 
 export class LotteryView {
@@ -63,11 +66,19 @@ export class LotteryView {
     this.requireElement<HTMLButtonElement>("#admin-logout-button");
   private readonly downloadHistoryButton =
     this.requireElement<HTMLButtonElement>("#download-history-button");
+  private readonly statisticsPeriodInput =
+    this.requireElement<HTMLInputElement>("#stats-period-input");
+  private readonly statisticsUpdateButton =
+    this.requireElement<HTMLButtonElement>("#stats-update-button");
+  private readonly statisticsPeriodLabel =
+    this.requireElement<HTMLElement>("#stats-period-label");
 
   private actions: LotteryViewActions | null = null;
   private currentNumbers: number[] = [];
   private adminAuthenticated = false;
   private historyReady = false;
+  private statisticsContestCount: number | null = null;
+  private statisticsTotalCount = 0;
 
   constructor(private readonly config: LotteryViewConfig) {}
 
@@ -88,6 +99,21 @@ export class LotteryView {
     this.pixCopyButton.addEventListener("click", () => void this.copyPixKey());
     this.downloadHistoryButton.addEventListener("click", () => void actions.downloadHistory());
     this.adminLogoutButton.addEventListener("click", () => void actions.logoutAdmin());
+    this.statisticsUpdateButton.addEventListener("click", () => {
+      const contestCount = Number(this.statisticsPeriodInput.value);
+      if (Number.isInteger(contestCount) && contestCount > 0) {
+        actions.updateStatistics(contestCount);
+      } else {
+        this.statisticsPeriodLabel.textContent =
+          "Informe uma quantidade inteira maior que zero.";
+      }
+    });
+    this.statisticsPeriodInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        this.statisticsUpdateButton.click();
+      }
+    });
   }
 
   renderGame(state: GameViewState): void {
@@ -152,6 +178,20 @@ export class LotteryView {
     this.historyReady = ready;
     this.generateButton.disabled = !ready;
     this.downloadHistoryButton.disabled = !ready || !this.adminAuthenticated;
+  }
+
+  setStatisticsPeriod(totalContests: number, selectedContests: number): void {
+    this.statisticsTotalCount = totalContests;
+    this.statisticsContestCount =
+      totalContests > 0 ? Math.min(selectedContests, totalContests) : null;
+    this.statisticsPeriodInput.max = String(totalContests);
+    this.statisticsPeriodInput.disabled = totalContests === 0;
+    this.statisticsUpdateButton.disabled = totalContests === 0;
+    this.statisticsPeriodInput.value = String(selectedContests);
+    this.statisticsPeriodLabel.textContent =
+      totalContests > 0
+        ? `Analisar últimos ${this.statisticsContestCount} de ${totalContests} concursos`
+        : "Analisar últimos concursos";
   }
 
   setAdminAccess(authenticated: boolean): void {
@@ -265,7 +305,10 @@ export class LotteryView {
           : `Marque ${this.config.gameSize} dezenas para conferir as estatísticas.`;
       this.statisticsGrid.append(placeholder);
       this.statisticsWarning.className = "stats-warning is-neutral";
-      this.statisticsWarning.textContent = `A análise considera jogos completos de ${this.config.gameSize} dezenas.`;
+      this.statisticsWarning.textContent =
+        this.statisticsContestCount && this.statisticsContestCount > 0
+          ? `Estatísticas atualizadas com os últimos ${this.statisticsContestCount} concursos. Marque ${this.config.gameSize} dezenas para conferir.`
+          : `A análise considera jogos completos de ${this.config.gameSize} dezenas.`;
       return;
     }
 
@@ -297,14 +340,16 @@ export class LotteryView {
       outsideStatistics.length === 0 ? "is-within-range" : "is-outside-range"
     }`;
     this.statisticsWarning.textContent =
-      outsideStatistics.length === 0
-        ? "Todas as estatísticas estão dentro das faixas definidas."
-        : `Fora da faixa: ${outsideStatistics
-            .map(
-              (statistic) =>
-                `${statistic.label} (${statistic.value}; ${this.config.rangeLabel} ${statistic.minimum}–${statistic.maximum})`,
-            )
-            .join(", ")}.`;
+      `${this.statisticsContestCount ? `Estatísticas recalculadas com os últimos ${this.statisticsContestCount} concursos. ` : ""}${
+        outsideStatistics.length === 0
+          ? "Todas as estatísticas estão dentro das faixas definidas."
+          : `Fora da faixa: ${outsideStatistics
+              .map(
+                (statistic) =>
+                  `${statistic.label} (${statistic.value}; ${this.config.rangeLabel} ${statistic.minimum}–${statistic.maximum})`,
+              )
+              .join(", ")}.`
+      }`;
   }
 
   private createSavedGameCard(cardData: SavedGameCard): HTMLElement {

@@ -13,6 +13,7 @@ export class LotteryApp {
     savedGamesStatus = "Nenhum jogo salvo ainda.";
     savedGamesHasError = false;
     adminAuthenticated = false;
+    statisticsContestCount = null;
     constructor(game, config) {
         this.game = game;
         this.config = config;
@@ -46,6 +47,7 @@ export class LotteryApp {
             removeSaved: (game) => this.removeSaved(game),
             downloadHistory: () => this.downloadHistory(),
             logoutAdmin: () => this.logoutAdmin(),
+            updateStatistics: (contestCount) => this.updateStatistics(contestCount),
         });
         const savedGamesResult = this.savedGames.load();
         this.savedGamesStatus = savedGamesResult.message;
@@ -93,7 +95,7 @@ export class LotteryApp {
         this.renderGame();
     }
     generate() {
-        const result = this.game.generate(this.history.records);
+        const result = this.game.generate(this.getStatisticsHistory());
         if (!result.success) {
             this.view.setResultMessage(result.message);
             return;
@@ -171,15 +173,35 @@ export class LotteryApp {
         this.renderGame();
         this.renderSavedGames();
     }
+    updateStatistics(contestCount) {
+        if (!this.history.isReady)
+            return;
+        const total = this.history.records.length;
+        this.statisticsContestCount =
+            Number.isInteger(contestCount) && contestCount > 0
+                ? Math.min(contestCount, total)
+                : total;
+        this.view.setStatisticsPeriod(total, this.statisticsContestCount);
+        this.renderGame();
+    }
+    getStatisticsHistory() {
+        if (this.statisticsContestCount === null)
+            return this.history.records;
+        return this.history.records.slice(-this.statisticsContestCount);
+    }
     renderGame() {
         const numbers = this.game.numbers;
+        const statisticsHistory = this.getStatisticsHistory();
+        this.view.setStatisticsPeriod(this.history.records.length, this.statisticsContestCount ?? this.history.records.length);
         this.view.renderGame({
             numbers,
-            statistics: this.game.analyze(numbers, this.history.records),
+            statistics: this.game.analyze(numbers, statisticsHistory),
             previousContest: this.history.findDrawnContest(numbers),
             wasGenerated: this.game.wasGenerated(numbers),
             isSaved: this.savedGames.has(numbers),
             historyReady: this.history.isReady,
+            statisticsContestCount: this.statisticsContestCount,
+            statisticsTotalCount: this.history.records.length,
         });
     }
     renderSavedGames() {

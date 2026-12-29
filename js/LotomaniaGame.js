@@ -8,16 +8,17 @@ const PRIME_NUMBERS = new Set([
     97,
 ]);
 const FIBONACCI_NUMBERS = new Set([0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]);
-// 5th–95th percentile reference bands from 100,000 simulated 50-of-100 tickets.
+const LOWER_PERCENTILE = 0.05;
+const UPPER_PERCENTILE = 0.95;
 const STATISTIC_DEFINITIONS = [
-    { key: "sum", label: "Soma", minimum: 2236, maximum: 2712 },
-    { key: "odd", label: "Ímpares", minimum: 21, maximum: 29 },
-    { key: "even", label: "Pares", minimum: 21, maximum: 29 },
-    { key: "repeated", label: "Repetidas do último", minimum: 7, maximum: 13 },
-    { key: "prime", label: "Primos", minimum: 9, maximum: 16 },
-    { key: "fibonacci", label: "Fibonacci", minimum: 3, maximum: 8 },
-    { key: "multipleOfThree", label: "Múltiplos de 3", minimum: 13, maximum: 21 },
-    { key: "lowerHalf", label: "Dezenas de 00–49", minimum: 21, maximum: 29 },
+    { key: "sum", label: "Soma" },
+    { key: "odd", label: "Ímpares" },
+    { key: "even", label: "Pares" },
+    { key: "repeated", label: "Repetidas do último" },
+    { key: "prime", label: "Primos" },
+    { key: "fibonacci", label: "Fibonacci" },
+    { key: "multipleOfThree", label: "Múltiplos de 3" },
+    { key: "lowerHalf", label: "Dezenas de 00–49" },
 ];
 export class LotomaniaGame {
     selected = new Set();
@@ -69,12 +70,13 @@ export class LotomaniaGame {
             multipleOfThree: numbers.filter((number) => number % 3 === 0).length,
             lowerHalf: numbers.filter((number) => number <= 49).length,
         };
-        return STATISTIC_DEFINITIONS.map(({ key, label, minimum, maximum }) => ({
-            label,
-            value: values[key],
-            minimum,
-            maximum,
-        }));
+        const bands = this.getHistoricalBands(history);
+        return STATISTIC_DEFINITIONS.map(({ key, label }) => {
+            const band = bands.get(key);
+            if (!band)
+                throw new Error(`Faixa estatística ausente: ${key}`);
+            return { label, value: values[key], ...band };
+        });
     }
     generate(history) {
         if (history.length === 0) {
@@ -100,5 +102,34 @@ export class LotomaniaGame {
             success: false,
             message: "Não foi possível encontrar uma combinação inédita dentro das faixas estatísticas. Tente novamente.",
         };
+    }
+    getHistoricalBands(history) {
+        const samples = new Map(STATISTIC_DEFINITIONS.map(({ key }) => [key, []]));
+        for (let index = 0; index < history.length; index += 1) {
+            const numbers = history[index].dezenas;
+            samples.get("sum")?.push(numbers.reduce((sum, number) => sum + number, 0));
+            samples.get("odd")?.push(numbers.filter((number) => number % 2 !== 0).length);
+            samples.get("even")?.push(numbers.filter((number) => number % 2 === 0).length);
+            samples.get("prime")?.push(numbers.filter((number) => PRIME_NUMBERS.has(number)).length);
+            samples.get("fibonacci")?.push(numbers.filter((number) => FIBONACCI_NUMBERS.has(number)).length);
+            samples.get("multipleOfThree")?.push(numbers.filter((number) => number % 3 === 0).length);
+            samples.get("lowerHalf")?.push(numbers.filter((number) => number <= 49).length);
+            if (index > 0) {
+                const previousNumbers = new Set(history[index - 1].dezenas);
+                samples.get("repeated")?.push(numbers.filter((number) => previousNumbers.has(number)).length);
+            }
+        }
+        const bands = new Map();
+        for (const [key, values] of samples) {
+            values.sort((first, second) => first - second);
+            const lastIndex = values.length - 1;
+            bands.set(key, values.length === 0
+                ? { minimum: 0, maximum: GAME_SIZE }
+                : {
+                    minimum: values[Math.floor(lastIndex * LOWER_PERCENTILE)],
+                    maximum: values[Math.ceil(lastIndex * UPPER_PERCENTILE)],
+                });
+        }
+        return bands;
     }
 }

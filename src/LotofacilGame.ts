@@ -12,6 +12,21 @@ const FRAME_NUMBERS = new Set([1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23,
 const PRIME_NUMBERS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23]);
 const FIBONACCI_NUMBERS = new Set([1, 2, 3, 5, 8, 13, 21]);
 const MULTIPLES_OF_THREE = new Set([3, 6, 9, 12, 15, 18, 21, 24]);
+const LOWER_PERCENTILE = 0.05;
+const UPPER_PERCENTILE = 0.95;
+
+const STATISTIC_DEFINITIONS = [
+  { key: "sum", label: "Soma" },
+  { key: "odd", label: "Ímpares" },
+  { key: "even", label: "Pares" },
+  { key: "repeated", label: "Repetidas do último" },
+  { key: "frame", label: "Moldura" },
+  { key: "prime", label: "Primos" },
+  { key: "fibonacci", label: "Fibonacci" },
+  { key: "multipleOfThree", label: "Múltiplos de 3" },
+] as const;
+
+type StatisticKey = (typeof STATISTIC_DEFINITIONS)[number]["key"];
 
 export class LotofacilGame implements LotteryGameModel {
   private readonly selected = new Set<number>();
@@ -49,50 +64,24 @@ export class LotofacilGame implements LotteryGameModel {
     const latestDraw = history.at(-1);
     if (!latestDraw || numbers.length !== GAME_SIZE) return null;
 
-    const oddCount = numbers.filter((number) => number % 2 !== 0).length;
-    const evenCount = numbers.length - oddCount;
     const latestDrawNumbers = new Set(latestDraw.dezenas);
+    const values: Record<StatisticKey, number> = {
+      sum: numbers.reduce((sum, number) => sum + number, 0),
+      odd: numbers.filter((number) => number % 2 !== 0).length,
+      even: numbers.filter((number) => number % 2 === 0).length,
+      repeated: numbers.filter((number) => latestDrawNumbers.has(number)).length,
+      frame: numbers.filter((number) => FRAME_NUMBERS.has(number)).length,
+      prime: numbers.filter((number) => PRIME_NUMBERS.has(number)).length,
+      fibonacci: numbers.filter((number) => FIBONACCI_NUMBERS.has(number)).length,
+      multipleOfThree: numbers.filter((number) => MULTIPLES_OF_THREE.has(number)).length,
+    };
+    const bands = this.getHistoricalBands(history);
 
-    return [
-      {
-        label: "Soma",
-        value: numbers.reduce((sum, number) => sum + number, 0),
-        minimum: 170,
-        maximum: 220,
-      },
-      { label: "Ímpares", value: oddCount, minimum: 7, maximum: 9 },
-      { label: "Pares", value: evenCount, minimum: 6, maximum: 8 },
-      {
-        label: "Repetidas do último",
-        value: numbers.filter((number) => latestDrawNumbers.has(number)).length,
-        minimum: 8,
-        maximum: 10,
-      },
-      {
-        label: "Moldura",
-        value: numbers.filter((number) => FRAME_NUMBERS.has(number)).length,
-        minimum: 9,
-        maximum: 11,
-      },
-      {
-        label: "Primos",
-        value: numbers.filter((number) => PRIME_NUMBERS.has(number)).length,
-        minimum: 4,
-        maximum: 7,
-      },
-      {
-        label: "Fibonacci",
-        value: numbers.filter((number) => FIBONACCI_NUMBERS.has(number)).length,
-        minimum: 3,
-        maximum: 5,
-      },
-      {
-        label: "Múltiplos de 3",
-        value: numbers.filter((number) => MULTIPLES_OF_THREE.has(number)).length,
-        minimum: 4,
-        maximum: 6,
-      },
-    ];
+    return STATISTIC_DEFINITIONS.map(({ key, label }) => {
+      const band = bands.get(key);
+      if (!band) throw new Error(`Faixa estatística ausente: ${key}`);
+      return { label, value: values[key], ...band };
+    });
   }
 
   generate(history: readonly DrawRecord[]): GenerationResult {
@@ -126,5 +115,39 @@ export class LotofacilGame implements LotteryGameModel {
       success: false,
       message: "Não foi possível encontrar uma combinação inédita dentro das faixas estatísticas. Tente novamente.",
     };
+  }
+
+  private getHistoricalBands(history: readonly DrawRecord[]): ReadonlyMap<StatisticKey, { minimum: number; maximum: number }> {
+    const samples = new Map<StatisticKey, number[]>(
+      STATISTIC_DEFINITIONS.map(({ key }) => [key, []]),
+    );
+
+    for (let index = 0; index < history.length; index += 1) {
+      const numbers = history[index].dezenas;
+      samples.get("sum")?.push(numbers.reduce((sum, number) => sum + number, 0));
+      samples.get("odd")?.push(numbers.filter((number) => number % 2 !== 0).length);
+      samples.get("even")?.push(numbers.filter((number) => number % 2 === 0).length);
+      samples.get("frame")?.push(numbers.filter((number) => FRAME_NUMBERS.has(number)).length);
+      samples.get("prime")?.push(numbers.filter((number) => PRIME_NUMBERS.has(number)).length);
+      samples.get("fibonacci")?.push(numbers.filter((number) => FIBONACCI_NUMBERS.has(number)).length);
+      samples.get("multipleOfThree")?.push(numbers.filter((number) => MULTIPLES_OF_THREE.has(number)).length);
+      if (index > 0) {
+        const previousNumbers = new Set(history[index - 1].dezenas);
+        samples.get("repeated")?.push(numbers.filter((number) => previousNumbers.has(number)).length);
+      }
+    }
+
+    const bands = new Map<StatisticKey, { minimum: number; maximum: number }>();
+    for (const [key, values] of samples) {
+      values.sort((first, second) => first - second);
+      const lastIndex = values.length - 1;
+      bands.set(key, values.length === 0
+        ? { minimum: 0, maximum: GAME_SIZE }
+        : {
+            minimum: values[Math.floor(lastIndex * LOWER_PERCENTILE)],
+            maximum: values[Math.ceil(lastIndex * UPPER_PERCENTILE)],
+          });
+    }
+    return bands;
   }
 }

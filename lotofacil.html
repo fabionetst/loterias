@@ -78,7 +78,17 @@
             </div>
 
             <div class="stats-divider"></div>
-            <p class="stats-heading">ANÁLISE ESTATÍSTICA</p>
+            <div class="stats-heading-row">
+              <p class="stats-heading">ANÁLISE ESTATÍSTICA</p>
+              <div class="stats-period-control">
+                <label for="stats-period-input">Últimos concursos</label>
+                <input id="stats-period-input" type="number" min="1" step="1" disabled />
+                <button id="stats-update-button" class="stats-update-button" type="button" disabled>
+                  Atualizar
+                </button>
+              </div>
+            </div>
+            <p id="stats-period-label" class="stats-period-label">Analisar últimos concursos</p>
             <div id="stats-grid" class="stats-grid" aria-label="Estatísticas da combinação"></div>
             <p id="stats-warning" class="stats-warning" role="status" aria-live="polite">
               Marque 15 dezenas para conferir as estatísticas.
