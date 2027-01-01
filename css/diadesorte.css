@@ -1,0 +1,69 @@
+.dia-de-sorte-page .dia-number-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.dia-game-size-control,
+.dia-month-select {
+  display: grid;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.dia-game-size-control {
+  grid-template-columns: auto minmax(0, 1fr);
+  max-width: 250px;
+  margin-top: 12px;
+}
+
+.dia-game-size-control label,
+.dia-month-select label {
+  color: #737b72;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.dia-game-size-control select,
+.dia-month-select select {
+  min-height: 35px;
+  border: 1px solid #e6e9e3;
+  border-radius: 7px;
+  padding: 0 9px;
+  background: #fff;
+  color: #515a50;
+  font: inherit;
+  font-size: 11px;
+}
+
+.dia-month-select {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 12px;
+}
+
+.dia-month-select p {
+  margin: 0;
+  color: #858b82;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.dia-de-sorte-page .saved-game-month {
+  color: var(--green-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dia-game-size-control select:focus-visible,
+.dia-month-select select:focus-visible {
+  outline: 3px solid #8bc7a3;
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .dia-de-sorte-page .dia-number-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .dia-game-size-control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

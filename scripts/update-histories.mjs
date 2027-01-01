@@ -5,7 +5,12 @@ const lotteries = {
   megasena: { drawSize: 6, minimumNumber: 1, maximumNumber: 60 },
   quina: { drawSize: 5, minimumNumber: 1, maximumNumber: 80 },
   lotomania: { drawSize: 20, minimumNumber: 0, maximumNumber: 99 },
+  diadesorte: { drawSize: 7, minimumNumber: 1, maximumNumber: 31, includeMonth: true },
 };
+const months = new Set([
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+]);
 
 const apiBase = "https://loteriascaixa-api.herokuapp.com/api";
 
@@ -45,11 +50,13 @@ function normalizeDraw(raw, config) {
   ) {
     return null;
   }
+  if (config.includeMonth && !months.has(raw.mesSorte)) return null;
 
   return {
     concurso: contest,
     data: date,
     dezenas: numbers.sort((first, second) => first - second),
+    ...(config.includeMonth ? { mesSorte: raw.mesSorte } : {}),
   };
 }
 

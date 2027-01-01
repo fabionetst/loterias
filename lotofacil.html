@@ -109,6 +109,39 @@
           </aside>
         </section>
 
+        <section class="charts-panel" aria-labelledby="charts-heading">
+          <div class="charts-header">
+            <div>
+              <p class="section-kicker">ESTATÍSTICAS DO HISTÓRICO</p>
+              <h2 id="charts-heading">Gráficos dos sorteios</h2>
+              <p id="charts-summary" class="charts-summary">Aguardando o carregamento dos resultados.</p>
+            </div>
+            <div class="charts-controls">
+              <label for="chart-type-select">Gráfico</label>
+              <select id="chart-type-select">
+                <option value="frequency">Mais sorteadas</option>
+                <option value="overdue">Mais atrasadas</option>
+                <option value="ranges">Frequência por faixa</option>
+                <option value="parity">Ímpares x pares</option>
+              </select>
+              <label for="charts-period-select">Período</label>
+              <select id="charts-period-select">
+                <option value="100">Últimos 100</option>
+                <option value="500">Últimos 500</option>
+                <option value="all">Todo o histórico</option>
+              </select>
+            </div>
+          </div>
+          <h3 id="charts-title" class="charts-title">Gráficos do histórico</h3>
+          <ol id="charts-list" class="charts-list" aria-label="Gráfico estatístico"></ol>
+          <p id="charts-note" class="charts-note">
+            Os gráficos serão calculados com os concursos disponíveis.
+          </p>
+          <p class="charts-disclaimer">
+            As estatísticas descrevem resultados passados e não preveem sorteios futuros.
+          </p>
+        </section>
+
         <section class="saved-games-panel" aria-labelledby="saved-games-title">
           <div class="saved-games-heading">
             <div>

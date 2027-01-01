@@ -29,6 +29,10 @@ export default defineConfig({
           resolve(projectRoot, "data/lotomania.json"),
           resolve(outputDirectory, "lotomania.json"),
         );
+        await copyFile(
+          resolve(projectRoot, "data/diadesorte.json"),
+          resolve(outputDirectory, "diadesorte.json"),
+        );
         await copyFile(resolve(projectRoot, "robots.txt"), resolve(distDirectory, "robots.txt"));
         await copyFile(resolve(projectRoot, "sitemap.xml"), resolve(distDirectory, "sitemap.xml"));
       },
@@ -42,6 +46,7 @@ export default defineConfig({
         megasena: resolve(projectRoot, "megasena.html"),
         quina: resolve(projectRoot, "quina.html"),
         lotomania: resolve(projectRoot, "lotomania.html"),
+        diadesorte: resolve(projectRoot, "diadesorte.html"),
         admin: resolve(projectRoot, "admin.html"),
       },
     },

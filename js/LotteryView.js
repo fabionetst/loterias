@@ -27,14 +27,26 @@ export class LotteryView {
     statisticsPeriodInput = this.requireElement("#stats-period-input");
     statisticsUpdateButton = this.requireElement("#stats-update-button");
     statisticsPeriodLabel = this.requireElement("#stats-period-label");
+    chartsPeriodSelect = this.requireElement("#charts-period-select");
+    chartTypeSelect = this.requireElement("#chart-type-select");
+    chartsTitle = this.requireElement("#charts-title");
+    chartsSummary = this.requireElement("#charts-summary");
+    chartsList = this.requireElement("#charts-list");
+    chartsNote = this.requireElement("#charts-note");
+    gameSizeSelect = document.querySelector("#game-size-select");
+    gameSizeCount = document.querySelector("#game-size-count");
+    monthSelect = document.querySelector("#month-select");
     actions = null;
     currentNumbers = [];
+    currentGameSize;
+    currentMonth = null;
     adminAuthenticated = false;
     historyReady = false;
     statisticsContestCount = null;
     statisticsTotalCount = 0;
     constructor(config) {
         this.config = config;
+        this.currentGameSize = config.gameSize;
     }
     bind(actions) {
         this.actions = actions;
@@ -71,10 +83,42 @@ export class LotteryView {
                 this.statisticsUpdateButton.click();
             }
         });
+        this.chartsPeriodSelect.addEventListener("change", () => {
+            const period = this.chartsPeriodSelect.value;
+            actions.updateCharts(period === "all" ? null : Number(period));
+        });
+        this.chartTypeSelect.addEventListener("change", () => {
+            const period = this.chartsPeriodSelect.value;
+            actions.updateCharts(period === "all" ? null : Number(period));
+        });
+        if (this.config.gameSizes) {
+            if (!this.gameSizeSelect || !this.gameSizeCount) {
+                throw new Error("Elementos obrigatórios não encontrados: #game-size-select e #game-size-count");
+            }
+            this.gameSizeSelect.addEventListener("change", () => {
+                actions.updateGameSize(Number(this.gameSizeSelect?.value));
+            });
+        }
+        if (this.config.monthOptions) {
+            if (!this.monthSelect)
+                throw new Error("Elemento obrigatório não encontrado: #month-select");
+            this.monthSelect.addEventListener("change", () => {
+                const month = this.monthSelect?.value ?? "";
+                actions.selectMonth(month || null);
+            });
+        }
     }
     renderGame(state) {
         this.currentNumbers = [...state.numbers].sort((first, second) => first - second);
+        this.currentGameSize = state.gameSize;
+        this.currentMonth = state.month;
         this.count.textContent = formatNumber(this.currentNumbers.length);
+        if (this.gameSizeCount)
+            this.gameSizeCount.textContent = String(this.currentGameSize);
+        if (this.gameSizeSelect)
+            this.gameSizeSelect.value = String(this.currentGameSize);
+        if (this.monthSelect)
+            this.monthSelect.value = this.currentMonth ?? "";
         this.hint.textContent =
             this.currentNumbers.length === 0
                 ? "Nenhuma dezena selecionada"
@@ -86,12 +130,12 @@ export class LotteryView {
             button.setAttribute("aria-pressed", String(isSelected));
         }
         this.generateButton.disabled = !state.historyReady;
-        this.saveButton.disabled =
-            this.currentNumbers.length !== this.config.gameSize || state.isSaved;
+        const gameComplete = this.isCurrentGameComplete();
+        this.saveButton.disabled = !gameComplete || state.isSaved;
         this.saveButton.textContent = state.isSaved ? "Jogo salvo" : "Salvar jogo";
         this.saveButton.classList.toggle("is-saved", state.isSaved);
         this.saveButton.setAttribute("aria-label", state.isSaved ? "Jogo salvo" : "Salvar jogo");
-        this.copyButton.disabled = this.currentNumbers.length !== this.config.gameSize;
+        this.copyButton.disabled = !gameComplete;
         if (this.mirrorButton) {
             this.mirrorButton.disabled = this.currentNumbers.length !== this.config.gameSize;
         }
@@ -134,6 +178,64 @@ export class LotteryView {
             totalContests > 0
                 ? `Analisar últimos ${this.statisticsContestCount} de ${totalContests} concursos`
                 : "Analisar últimos concursos";
+    }
+    renderCharts(history, requestedContestCount) {
+        const chartHistory = requestedContestCount === null
+            ? history
+            : history.slice(-requestedContestCount);
+        const chartType = this.chartTypeSelect.value;
+        this.chartsList.replaceChildren();
+        this.chartsPeriodSelect.disabled = history.length === 0;
+        this.chartTypeSelect.disabled = history.length === 0;
+        if (history.length === 0) {
+            this.chartsTitle.textContent = "Gráficos do histórico";
+            this.chartsSummary.textContent = "Aguardando o carregamento dos resultados.";
+            this.chartsNote.textContent = "Os gráficos serão calculados com os concursos disponíveis.";
+            return;
+        }
+        const monthCharts = this.config.monthOptions
+            ? {
+                monthFrequency: {
+                    title: "Meses da Sorte mais sorteados",
+                    note: `Frequência de cada mês nos últimos ${chartHistory.length} concursos.`,
+                    data: this.getMonthFrequencies(chartHistory),
+                },
+                monthOverdue: {
+                    title: "Meses da Sorte mais atrasados",
+                    note: "Atraso calculado desde o concurso mais recente, considerando todo o histórico carregado.",
+                    data: this.getMonthDelays(history),
+                },
+            }
+            : {};
+        const configurations = {
+            frequency: {
+                title: "Dezenas mais sorteadas",
+                note: `Frequência nos últimos ${chartHistory.length} concursos.`,
+                data: this.getNumberFrequencies(chartHistory),
+            },
+            overdue: {
+                title: "Dezenas mais atrasadas",
+                note: "Atraso calculado desde o concurso mais recente, considerando todo o histórico carregado.",
+                data: this.getNumberDelays(history),
+            },
+            ranges: {
+                title: "Frequência por faixa",
+                note: `Distribuição das dezenas por grupos de 10, nos últimos ${chartHistory.length} concursos.`,
+                data: this.getRangeFrequencies(chartHistory),
+            },
+            parity: {
+                title: "Ímpares x pares",
+                note: `Total de dezenas sorteadas nos últimos ${chartHistory.length} concursos.`,
+                data: this.getParityFrequencies(chartHistory),
+            },
+            ...monthCharts,
+        };
+        const chart = configurations[chartType] ?? configurations.frequency;
+        this.chartsTitle.textContent = chart.title;
+        this.chartsSummary.textContent =
+            `${chartHistory.length} concursos na amostra · ${history.length} no histórico`;
+        this.chartsNote.textContent = chart.note;
+        this.renderChartRows(chart.data);
     }
     setAdminAccess(authenticated) {
         this.adminAuthenticated = authenticated;
@@ -188,6 +290,112 @@ export class LotteryView {
             this.grid.append(button);
         }
     }
+    getNumberFrequencies(history) {
+        const counts = new Map();
+        for (let number = this.config.minimumNumber ?? 1; number <= this.config.maximumNumber; number += 1) {
+            counts.set(number, 0);
+        }
+        for (const draw of history) {
+            for (const number of draw.dezenas)
+                counts.set(number, (counts.get(number) ?? 0) + 1);
+        }
+        return [...counts]
+            .map(([number, count]) => ({
+            label: formatNumber(number),
+            value: count,
+            detail: `${count} ${count === 1 ? "concurso" : "concursos"}`,
+        }))
+            .sort((first, second) => second.value - first.value || first.label.localeCompare(second.label))
+            .slice(0, 10);
+    }
+    getNumberDelays(history) {
+        const latestFirst = [...history].reverse();
+        const delays = Array.from({ length: this.config.maximumNumber - (this.config.minimumNumber ?? 1) + 1 }, (_, index) => (this.config.minimumNumber ?? 1) + index).map((number) => {
+            const delay = latestFirst.findIndex((draw) => draw.dezenas.includes(number));
+            return {
+                label: formatNumber(number),
+                value: delay < 0 ? history.length : delay,
+                detail: delay < 0 ? "Nunca sorteada" : `${delay} ${delay === 1 ? "concurso" : "concursos"}`,
+            };
+        });
+        return delays
+            .sort((first, second) => second.value - first.value || first.label.localeCompare(second.label))
+            .slice(0, 10);
+    }
+    getRangeFrequencies(history) {
+        const firstNumber = this.config.minimumNumber ?? 1;
+        const ranges = [];
+        for (let start = firstNumber; start <= this.config.maximumNumber; start += 10) {
+            const end = Math.min(start + 9, this.config.maximumNumber);
+            const value = history.reduce((total, draw) => total + draw.dezenas.filter((number) => number >= start && number <= end).length, 0);
+            ranges.push({
+                label: `${formatNumber(start)}–${formatNumber(end)}`,
+                value,
+                detail: `${value} dezenas`,
+            });
+        }
+        return ranges;
+    }
+    getParityFrequencies(history) {
+        const odd = history.reduce((total, draw) => total + draw.dezenas.filter((number) => number % 2 !== 0).length, 0);
+        const even = history.reduce((total, draw) => total + draw.dezenas.filter((number) => number % 2 === 0).length, 0);
+        return [
+            { label: "Ímpares", value: odd, detail: `${odd} dezenas` },
+            { label: "Pares", value: even, detail: `${even} dezenas` },
+        ];
+    }
+    getMonthFrequencies(history) {
+        return (this.config.monthOptions ?? [])
+            .map((month) => {
+            const count = history.filter((draw) => draw.mesSorte === month).length;
+            return {
+                label: month,
+                value: count,
+                detail: `${count} ${count === 1 ? "concurso" : "concursos"}`,
+            };
+        })
+            .sort((first, second) => second.value - first.value || first.label.localeCompare(second.label));
+    }
+    getMonthDelays(history) {
+        const latestFirst = [...history].reverse();
+        return (this.config.monthOptions ?? [])
+            .map((month) => {
+            const delay = latestFirst.findIndex((draw) => draw.mesSorte === month);
+            return {
+                label: month,
+                value: delay < 0 ? history.length : delay,
+                detail: delay < 0 ? "Nunca sorteado" : `${delay} ${delay === 1 ? "concurso" : "concursos"}`,
+            };
+        })
+            .sort((first, second) => second.value - first.value || first.label.localeCompare(second.label));
+    }
+    isCurrentGameComplete() {
+        return this.currentNumbers.length === this.currentGameSize &&
+            (!this.config.monthOptions || this.currentMonth !== null);
+    }
+    renderChartRows(data) {
+        const maximum = Math.max(...data.map((item) => item.value), 1);
+        for (const item of data) {
+            const row = document.createElement("li");
+            row.className = "chart-row";
+            const label = document.createElement("span");
+            label.className = "chart-row-label";
+            label.textContent = item.label;
+            const track = document.createElement("span");
+            track.className = "chart-track";
+            track.setAttribute("aria-hidden", "true");
+            const bar = document.createElement("span");
+            bar.className = "chart-bar";
+            bar.style.width = `${(item.value / maximum) * 100}%`;
+            track.append(bar);
+            const detail = document.createElement("span");
+            detail.className = "chart-row-value";
+            detail.textContent = item.detail;
+            row.setAttribute("aria-label", `${item.label}: ${item.detail}`);
+            row.append(label, track, detail);
+            this.chartsList.append(row);
+        }
+    }
     renderSummary(state) {
         this.result.replaceChildren();
         this.renderStatistics(state.statistics, state.historyReady);
@@ -202,14 +410,18 @@ export class LotteryView {
             ball.textContent = formatNumber(number);
             this.result.append(ball);
         }
-        if (state.numbers.length < this.config.gameSize) {
-            const missing = this.config.gameSize - state.numbers.length;
+        if (state.numbers.length < this.currentGameSize) {
+            const missing = this.currentGameSize - state.numbers.length;
             this.message.textContent = `Faltam ${missing} ${missing === 1 ? "dezena" : "dezenas"} para completar.`;
+            return;
+        }
+        if (this.config.monthOptions && !this.currentMonth) {
+            this.message.textContent = "Escolha o Mês da Sorte para completar a aposta.";
             return;
         }
         const outsideStatistics = state.statistics?.filter((statistic) => statistic.value < statistic.minimum || statistic.value > statistic.maximum) ?? [];
         this.message.textContent = state.previousContest
-            ? `Essa combinação já saiu no concurso ${state.previousContest}.`
+            ? `Essa combinação${this.currentMonth ? ` com ${this.currentMonth} como Mês da Sorte` : ""} já saiu no concurso ${state.previousContest}.`
             : state.wasGenerated
                 ? "Sugestão inédita dentro das faixas estatísticas."
                 : outsideStatistics.length === 0
@@ -221,16 +433,23 @@ export class LotteryView {
         if (!statistics) {
             const placeholder = document.createElement("p");
             placeholder.className = "stats-placeholder";
+            const needsMonth = this.config.monthOptions !== undefined &&
+                this.currentNumbers.length === this.currentGameSize &&
+                !this.currentMonth;
             placeholder.textContent =
                 !historyReady
                     ? "Carregando o histórico para analisar as dezenas."
-                    : `Marque ${this.config.gameSize} dezenas para conferir as estatísticas.`;
+                    : needsMonth
+                        ? "Escolha o Mês da Sorte para calcular as estatísticas."
+                        : `Marque ${this.currentGameSize} dezenas para conferir as estatísticas.`;
             this.statisticsGrid.append(placeholder);
             this.statisticsWarning.className = "stats-warning is-neutral";
             this.statisticsWarning.textContent =
-                this.statisticsContestCount && this.statisticsContestCount > 0
-                    ? `Estatísticas atualizadas com os últimos ${this.statisticsContestCount} concursos. Marque ${this.config.gameSize} dezenas para conferir.`
-                    : `A análise considera jogos completos de ${this.config.gameSize} dezenas.`;
+                needsMonth
+                    ? "A análise considera as dezenas e o Mês da Sorte escolhidos."
+                    : this.statisticsContestCount && this.statisticsContestCount > 0
+                        ? `Estatísticas atualizadas com os últimos ${this.statisticsContestCount} concursos. Marque ${this.currentGameSize} dezenas para conferir.`
+                        : `A análise considera jogos completos de ${this.currentGameSize} dezenas.`;
             return;
         }
         const outsideStatistics = [];
@@ -271,7 +490,7 @@ export class LotteryView {
         const loadButton = document.createElement("button");
         loadButton.className = "saved-game-load";
         loadButton.type = "button";
-        loadButton.setAttribute("aria-label", `Carregar jogo ${game.dezenas.map(formatNumber).join(", ")} no volante`);
+        loadButton.setAttribute("aria-label", `Carregar jogo ${game.dezenas.map(formatNumber).join(", ")}${game.mesSorte ? `, Mês da Sorte ${game.mesSorte}` : ""} no volante`);
         const numbers = document.createElement("span");
         numbers.className = "saved-game-numbers";
         for (const number of game.dezenas) {
@@ -286,6 +505,12 @@ export class LotteryView {
             ? `Jogo usado${game.usadoEm ? ` em ${new Date(game.usadoEm).toLocaleDateString("pt-BR")}` : ""} - carregar novamente`
             : "Carregar no volante";
         loadButton.append(numbers, loadHint);
+        if (game.mesSorte) {
+            const month = document.createElement("span");
+            month.className = "saved-game-month";
+            month.textContent = `Mês da Sorte: ${game.mesSorte}`;
+            loadButton.append(month);
+        }
         loadButton.addEventListener("click", () => this.actions?.loadSaved(game));
         const usedButton = document.createElement("button");
         usedButton.className = "saved-game-used";
@@ -297,7 +522,7 @@ export class LotteryView {
         removeButton.className = "saved-game-remove";
         removeButton.type = "button";
         removeButton.textContent = "Remover";
-        removeButton.setAttribute("aria-label", `Remover jogo ${game.dezenas.map(formatNumber).join(", ")}`);
+        removeButton.setAttribute("aria-label", `Remover jogo ${game.dezenas.map(formatNumber).join(", ")}${game.mesSorte ? `, Mês da Sorte ${game.mesSorte}` : ""}`);
         removeButton.addEventListener("click", () => this.actions?.removeSaved(game));
         const cardActions = document.createElement("div");
         cardActions.className = "saved-game-actions";
@@ -320,7 +545,7 @@ export class LotteryView {
                 const tierElement = document.createElement("div");
                 tierElement.className = "saved-game-tier";
                 const label = document.createElement("span");
-                label.textContent = `${tier} acertos`;
+                label.textContent = tier === this.config.monthPrizeTier ? "Mês da Sorte" : `${tier} acertos`;
                 const value = document.createElement("strong");
                 value.textContent = String(scores.get(tier) ?? 0);
                 tierElement.append(label, value);
@@ -331,9 +556,12 @@ export class LotteryView {
         return card;
     }
     async copyCombination() {
-        if (this.currentNumbers.length !== this.config.gameSize)
+        if (!this.isCurrentGameComplete())
             return;
-        const combination = this.currentNumbers.map(formatNumber).join(" - ");
+        const combination = [
+            this.currentNumbers.map(formatNumber).join(" - "),
+            ...(this.currentMonth ? [`Mês da Sorte: ${this.currentMonth}`] : []),
+        ].join(" | ");
         try {
             await navigator.clipboard.writeText(combination);
             this.copyFeedback.textContent = "Dezenas copiadas!";

@@ -18,6 +18,9 @@ export interface LotteryAppConfig extends HistoryRepositoryConfig {
   rangeLabel: string;
   dataFilePath: string;
   savedGamesStorageKey: string;
+  gameSizes?: readonly number[];
+  monthOptions?: readonly string[];
+  monthPrizeTier?: number;
   mirrorEnabled?: boolean;
 }
 
@@ -30,23 +33,33 @@ export class LotteryApp {
   private savedGamesHasError = false;
   private adminAuthenticated = false;
   private statisticsContestCount: number | null = null;
+  private chartsContestCount: number | null = 100;
+  private currentGameSize: number;
 
   constructor(
     private readonly game: LotteryGameModel,
     private readonly config: LotteryAppConfig,
   ) {
+    this.currentGameSize = config.gameSize;
     this.history = new HistoryRepository(config);
     this.savedGames = new SavedGamesRepository({
       storageKey: config.savedGamesStorageKey,
       gameSize: config.gameSize,
+      maximumGameSize: config.gameSizes ? Math.max(...config.gameSizes) : config.gameSize,
       maximumNumber: config.maximumNumber,
       minimumNumber: config.minimumNumber,
       prizeTiers: config.prizeTiers,
+      monthRequired: Boolean(config.monthOptions),
+      monthPrizeTier: config.monthPrizeTier,
     } satisfies SavedGamesRepositoryConfig);
     this.view = new LotteryView({
       numberCount: config.numberCount,
       gameSize: config.gameSize,
+      gameSizes: config.gameSizes,
+      monthOptions: config.monthOptions,
+      monthPrizeTier: config.monthPrizeTier,
       minimumNumber: config.minimumNumber,
+      maximumNumber: config.maximumNumber,
       prizeTiers: config.prizeTiers,
       rangeLabel: config.rangeLabel,
       dataFilePath: config.dataFilePath,
@@ -67,6 +80,9 @@ export class LotteryApp {
       downloadHistory: () => this.downloadHistory(),
       logoutAdmin: () => this.logoutAdmin(),
       updateStatistics: (contestCount) => this.updateStatistics(contestCount),
+      updateCharts: (contestCount) => this.updateCharts(contestCount),
+      updateGameSize: (size) => this.updateGameSize(size),
+      selectMonth: (month) => this.selectMonth(month),
     });
 
     const savedGamesResult = this.savedGames.load();
@@ -74,6 +90,7 @@ export class LotteryApp {
     this.savedGamesHasError = savedGamesResult.hasError;
     this.renderSavedGames();
     this.renderGame();
+    this.view.renderCharts([], this.chartsContestCount);
     void this.initializeAdminAccess();
     void this.initializeHistory();
   }
@@ -104,7 +121,7 @@ export class LotteryApp {
 
   private toggleNumber(number: number): void {
     if (!this.game.toggle(number)) {
-      this.view.setSelectionHint(`Você já marcou o limite de ${this.config.gameSize} dezenas.`);
+      this.view.setSelectionHint(`Você já marcou o limite de ${this.currentGameSize} dezenas.`);
       return;
     }
 
@@ -141,7 +158,7 @@ export class LotteryApp {
   }
 
   private saveCurrent(): void {
-    const result = this.savedGames.save(this.game.numbers);
+    const result = this.savedGames.save(this.game.numbers, this.game.month);
     if (result.status === "duplicate") {
       this.view.setSavedGamesStatus("Esse jogo já está salvo na lista.", false);
       this.renderGame();
@@ -160,7 +177,12 @@ export class LotteryApp {
   }
 
   private loadSaved(game: SavedGame): void {
+    if (this.config.gameSizes?.includes(game.dezenas.length)) {
+      this.currentGameSize = game.dezenas.length;
+      this.game.setGameSize?.(game.dezenas.length);
+    }
     this.game.select(game.dezenas);
+    this.game.selectMonth?.(game.mesSorte ?? null);
     this.view.clearCopyFeedback();
     this.renderGame();
     this.view.setSelectionHint("Jogo salvo carregado no volante.");
@@ -209,6 +231,7 @@ export class LotteryApp {
 
     this.renderGame();
     this.renderSavedGames();
+    this.view.renderCharts(this.history.records, this.chartsContestCount);
   }
 
   private updateStatistics(contestCount: number): void {
@@ -227,8 +250,27 @@ export class LotteryApp {
     return this.history.records.slice(-this.statisticsContestCount);
   }
 
+  private updateCharts(contestCount: number | null): void {
+    this.chartsContestCount = contestCount;
+    this.view.renderCharts(this.history.records, contestCount);
+  }
+
+  private updateGameSize(size: number): void {
+    if (!this.config.gameSizes?.includes(size) || !this.game.setGameSize?.(size)) return;
+    this.currentGameSize = size;
+    this.view.clearCopyFeedback();
+    this.renderGame();
+  }
+
+  private selectMonth(month: string | null): void {
+    if (!this.game.selectMonth?.(month)) return;
+    this.view.clearCopyFeedback();
+    this.renderGame();
+  }
+
   private renderGame(): void {
     const numbers = this.game.numbers;
+    const month = this.game.month ?? null;
     const statisticsHistory = this.getStatisticsHistory();
     this.view.setStatisticsPeriod(
       this.history.records.length,
@@ -236,13 +278,15 @@ export class LotteryApp {
     );
     this.view.renderGame({
       numbers,
-      statistics: this.game.analyze(numbers, statisticsHistory),
-      previousContest: this.history.findDrawnContest(numbers),
-      wasGenerated: this.game.wasGenerated(numbers),
-      isSaved: this.savedGames.has(numbers),
+      statistics: this.game.analyze(numbers, statisticsHistory, month),
+      previousContest: this.history.findDrawnContest(numbers, month),
+      wasGenerated: this.game.wasGenerated(numbers, month),
+      isSaved: this.savedGames.has(numbers, month),
       historyReady: this.history.isReady,
       statisticsContestCount: this.statisticsContestCount,
       statisticsTotalCount: this.history.records.length,
+      gameSize: this.currentGameSize,
+      month,
     });
   }
 
@@ -250,7 +294,9 @@ export class LotteryApp {
     const records = this.history.records;
     const cards = this.savedGames.all.map((game) => ({
       game,
-      scores: records.length > 0 ? this.savedGames.countPrizeTiers(game.dezenas, records) : null,
+      scores: records.length > 0
+        ? this.savedGames.countPrizeTiers(game.dezenas, records, game.mesSorte)
+        : null,
       historyCount: records.length,
     }));
 

@@ -20,6 +20,7 @@ export interface HistoryRepositoryConfig {
   drawSize?: number;
   maximumNumber: number;
   minimumNumber?: number;
+  includeMonth?: boolean;
 }
 
 const HISTORY_API_BASE = "https://loteriascaixa-api.herokuapp.com/api";
@@ -38,14 +39,15 @@ export class HistoryRepository {
     return this.draws.length > 0;
   }
 
-  findDrawnContest(numbers: readonly number[]): number | undefined {
-    return this.drawnCombinations.get(combinationKey(numbers));
+  findDrawnContest(numbers: readonly number[], month?: string | null): number | undefined {
+    const key = combinationKey(numbers);
+    return this.drawnCombinations.get(month ? `${key}|${month}` : key);
   }
 
   describe(): string {
     const latest = this.draws.at(-1);
     return latest
-      ? `${this.draws.length} concursos carregados; último: ${latest.concurso} (${latest.data}); dezenas: ${latest.dezenas.map(formatNumber).join(", ")}.`
+      ? `${this.draws.length} concursos carregados; último: ${latest.concurso} (${latest.data}); dezenas: ${latest.dezenas.map(formatNumber).join(", ")}.${latest.mesSorte ? ` Mês da Sorte: ${latest.mesSorte}.` : ""}`
       : "Nenhum concurso foi carregado.";
   }
 
@@ -115,6 +117,7 @@ export class HistoryRepository {
       this.config.drawSize ?? this.config.gameSize,
       this.config.maximumNumber,
       this.config.minimumNumber ?? 1,
+      this.config.includeMonth ?? false,
     );
   }
 
@@ -127,6 +130,7 @@ export class HistoryRepository {
           this.config.drawSize ?? this.config.gameSize,
           this.config.maximumNumber,
           this.config.minimumNumber ?? 1,
+          this.config.includeMonth ?? false,
         )
       : [];
   }
@@ -138,6 +142,7 @@ export class HistoryRepository {
       this.config.drawSize ?? this.config.gameSize,
       this.config.maximumNumber,
       this.config.minimumNumber ?? 1,
+      this.config.includeMonth ?? false,
     );
     if (!latest) throw new Error("A API retornou um resultado mais recente inválido.");
 
@@ -154,6 +159,7 @@ export class HistoryRepository {
         this.config.drawSize ?? this.config.gameSize,
         this.config.maximumNumber,
         this.config.minimumNumber ?? 1,
+        this.config.includeMonth ?? false,
       );
       if (!draw || draw.concurso !== contest) {
         throw new Error(`A API não retornou corretamente o concurso ${contest}.`);
@@ -198,6 +204,9 @@ export class HistoryRepository {
     for (const draw of records) {
       const key = combinationKey(draw.dezenas);
       if (!this.drawnCombinations.has(key)) this.drawnCombinations.set(key, draw.concurso);
+      if (draw.mesSorte) {
+        this.drawnCombinations.set(`${key}|${draw.mesSorte}`, draw.concurso);
+      }
     }
   }
 

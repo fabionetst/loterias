@@ -18,8 +18,8 @@ npm run dev
 O Vite informa o endereço local para abrir no navegador.
 
 Também é possível abrir `index.html` com a extensão Live Server (Go Live). `index.html` é
-a página inicial; os simuladores estão em `lotofacil.html`, `megasena.html`, `quina.html` e
-`lotomania.html`.
+a página inicial; os simuladores estão em `lotofacil.html`, `megasena.html`, `quina.html`,
+`lotomania.html` e `diadesorte.html`.
 Os arquivos em `js/` são as versões compiladas do TypeScript usadas pelo Go Live. Depois
 de alterar os arquivos em `src/`, atualize-os com `npx tsc`.
 
@@ -48,6 +48,7 @@ controla a exibição do botão, não restringe o acesso direto ao arquivo.
 - `src/megasena.ts` inicializa o simulador da Mega-Sena.
 - `src/quina.ts` inicializa o simulador da Quina.
 - `src/lotomania.ts` inicializa o simulador da Lotomania.
+- `src/diadesorte.ts` inicializa o simulador do Dia de Sorte.
 - `src/admin.ts` inicializa a tela de login administrativo.
 - `src/AdminAuthRepository.ts` valida e mantém a sessão administrativa no Supabase.
 - `src/AdminAuthConfig.ts` contém os dados públicos de configuração do Supabase.
@@ -57,14 +58,15 @@ controla a exibição do botão, não restringe o acesso direto ao arquivo.
 - `src/MegaSenaGame.ts` implementa as regras e estatísticas da Mega-Sena.
 - `src/QuinaGame.ts` implementa as regras e estatísticas da Quina.
 - `src/LotomaniaGame.ts` implementa as regras, estatísticas e jogo espelho da Lotomania.
+- `src/DiaDeSorteGame.ts` implementa as regras e estatísticas específicas do Dia de Sorte.
 - `src/HistoryRepository.ts` carrega, sincroniza e exporta o histórico.
 - `src/SavedGamesRepository.ts` persiste os jogos e calcula os pontos por faixa.
 - `src/Types.ts` define os tipos e utilitários compartilhados.
 
 ## Histórico de resultados
 
-A base de cada jogo fica em `data/lotofacil.json`, `data/megasena.json`, `data/quina.json` e
-`data/lotomania.json`. A cada carregamento, o simulador consulta a API pública de terceiros
+A base de cada jogo fica em `data/lotofacil.json`, `data/megasena.json`, `data/quina.json`,
+`data/lotomania.json` e `data/diadesorte.json`. A cada carregamento, o simulador consulta a API pública de terceiros
 `loteriascaixa-api.herokuapp.com` (não é a API oficial da Caixa) e busca concursos novos.
 Cada histórico sincronizado é mantido separadamente no armazenamento local do navegador.
 
@@ -102,6 +104,15 @@ são calculadas pelos percentis 5–95% do histórico da Quina carregado. O gera
 jogos inéditos que atendam a essas faixas. Elas descrevem resultados passados e não preveem
 resultados futuros.
 
+## Dia de Sorte
+
+A aposta permite escolher de 7 a 15 dezenas entre 01 e 31 e um Mês da Sorte. O simulador
+calcula faixas estatísticas próprias para cada quantidade de dezenas por meio de 20.000
+combinações simuladas e compara a frequência do mês escolhido com a distribuição histórica
+dos 12 meses. Os gráficos incluem dezenas e meses mais sorteados e mais atrasados. A
+conferência contabiliza separadamente os acertos de 7, 6, 5 e 4 dezenas e o Mês da Sorte,
+cujo prêmio é independente e cumulativo. As estatísticas não preveem resultados futuros.
+
 ## Google Search Console
 
 O token de verificação por meta tag já está no `index.html`. Os arquivos `robots.txt` e
@@ -118,7 +129,8 @@ npm run preview
 
 ## Funcionalidades
 
-- Seleção manual de 15 dezenas na Lotofácil, 6 na Mega-Sena, 5 na Quina e 50 entre 00 e 99 na Lotomania.
+- Seleção manual de 15 dezenas na Lotofácil, 6 na Mega-Sena, 5 na Quina, 50 entre 00 e 99 na
+  Lotomania e de 7 a 15 dezenas mais um Mês da Sorte no Dia de Sorte.
 - Sugestões aleatórias sem repetir combinações já exibidas na sessão. Nos jogos em que aposta
   e resultado têm o mesmo tamanho, também não repetem concursos históricos; na Lotomania, o
   histórico de 20 dezenas é usado para conferir jogos de 50 dezenas.
@@ -140,6 +152,10 @@ npm run preview
   50 dezenas entre 00 e 99; a pontuação consulta as faixas 20, 19, 18, 17, 16, 15 e 0 acertos.
 - O gerador só aceita combinações que atendam às faixas estatísticas de cada loteria.
 - Resumo com soma, quantidade de pares e quantidade de ímpares.
+- Gráficos do histórico em todas as loterias: dezenas mais sorteadas, dezenas mais atrasadas,
+  distribuição por faixas de 10 e comparação entre dezenas ímpares e pares. A frequência pode
+  ser analisada nos últimos 100 concursos, 500 concursos ou em todo o histórico; o atraso usa
+  todos os resultados carregados.
 - Cópia da combinação para a área de transferência.
 - Área de doação via Pix com chave aleatória copiável e QR Code.
 - Atualização incremental do histórico e exportação do JSON sincronizado.

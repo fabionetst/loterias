@@ -13,13 +13,14 @@ export class HistoryRepository {
     get isReady() {
         return this.draws.length > 0;
     }
-    findDrawnContest(numbers) {
-        return this.drawnCombinations.get(combinationKey(numbers));
+    findDrawnContest(numbers, month) {
+        const key = combinationKey(numbers);
+        return this.drawnCombinations.get(month ? `${key}|${month}` : key);
     }
     describe() {
         const latest = this.draws.at(-1);
         return latest
-            ? `${this.draws.length} concursos carregados; último: ${latest.concurso} (${latest.data}); dezenas: ${latest.dezenas.map(formatNumber).join(", ")}.`
+            ? `${this.draws.length} concursos carregados; último: ${latest.concurso} (${latest.data}); dezenas: ${latest.dezenas.map(formatNumber).join(", ")}.${latest.mesSorte ? ` Mês da Sorte: ${latest.mesSorte}.` : ""}`
             : "Nenhum concurso foi carregado.";
     }
     exportJson() {
@@ -77,17 +78,17 @@ export class HistoryRepository {
         if (!response.ok) {
             throw new Error(`Não foi possível carregar ${this.config.dataPath} (HTTP ${response.status}).`);
         }
-        return parseHistory(await response.json(), "O arquivo de histórico", this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1);
+        return parseHistory(await response.json(), "O arquivo de histórico", this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1, this.config.includeMonth ?? false);
     }
     loadCachedHistory() {
         const saved = window.localStorage.getItem(this.config.storageKey);
         return saved
-            ? parseHistory(JSON.parse(saved), "O cache do navegador", this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1)
+            ? parseHistory(JSON.parse(saved), "O cache do navegador", this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1, this.config.includeMonth ?? false)
             : [];
     }
     async synchronize() {
         const historyApiUrl = `${HISTORY_API_BASE}/${this.config.apiSlug}`;
-        const latest = normalizeDraw(await this.fetchJson(`${historyApiUrl}/latest`), this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1);
+        const latest = normalizeDraw(await this.fetchJson(`${historyApiUrl}/latest`), this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1, this.config.includeMonth ?? false);
         if (!latest)
             throw new Error("A API retornou um resultado mais recente inválido.");
         const currentLatest = this.draws.at(-1);
@@ -98,7 +99,7 @@ export class HistoryRepository {
         }
         const incoming = [];
         for (let contest = currentLatest.concurso + 1; contest < latest.concurso; contest += 1) {
-            const draw = normalizeDraw(await this.fetchJson(`${historyApiUrl}/${contest}`), this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1);
+            const draw = normalizeDraw(await this.fetchJson(`${historyApiUrl}/${contest}`), this.config.drawSize ?? this.config.gameSize, this.config.maximumNumber, this.config.minimumNumber ?? 1, this.config.includeMonth ?? false);
             if (!draw || draw.concurso !== contest) {
                 throw new Error(`A API não retornou corretamente o concurso ${contest}.`);
             }
@@ -140,6 +141,9 @@ export class HistoryRepository {
             const key = combinationKey(draw.dezenas);
             if (!this.drawnCombinations.has(key))
                 this.drawnCombinations.set(key, draw.concurso);
+            if (draw.mesSorte) {
+                this.drawnCombinations.set(`${key}|${draw.mesSorte}`, draw.concurso);
+            }
         }
     }
     persistCache() {

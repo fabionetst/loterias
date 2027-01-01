@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Monte sua aposta do Dia de Sorte com 7 a 15 dezenas, escolha o Mês da Sorte e consulte estatísticas do histórico."
+    />
+    <meta name="theme-color" content="#f5f6f2" />
+    <meta
+      name="google-site-verification"
+      content="2FV3M5qTZgEEkR0d2elhHQauu5uF9vAgDeMicvLCUAE"
+    />
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token":"2bbb9442a79b4909ba3481413d7a500c"}'
+    ></script>
+    <title>Dia de Sorte — Monte sua aposta</title>
+    <link rel="canonical" href="https://fabionetst.github.io/loterias/diadesorte.html" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/diadesorte.css" />
+  </head>
+  <body class="dia-de-sorte-page">
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="Dia de Sorte, simulador">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span>Dia de <span class="brand-accent">Sorte</span></span>
+        </a>
+        <a class="topbar-home-link" href="./index.html">
+          <span aria-hidden="true">←</span> Voltar à tela inicial
+        </a>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">SEU JOGO, DO SEU JEITO</p>
+          <h1>31 dezenas. <span>12 meses da sorte.</span></h1>
+          <p class="intro-copy">
+            Escolha de 7 a 15 números e um Mês da Sorte para montar sua aposta.
+          </p>
+        </section>
+
+        <section class="workspace" aria-label="Montar aposta do Dia de Sorte">
+          <div class="card picker-card">
+            <div class="card-heading">
+              <div>
+                <p class="section-kicker">01 / ESCOLHA SUAS DEZENAS</p>
+                <h2>Marque seu volante</h2>
+                <p class="muted">Escolha de 7 a 15 dezenas entre 01 e 31.</p>
+                <div class="dia-game-size-control">
+                  <label for="game-size-select">Dezenas na aposta</label>
+                  <select id="game-size-select">
+                    <option value="7" selected>7 dezenas</option>
+                    <option value="8">8 dezenas</option>
+                    <option value="9">9 dezenas</option>
+                    <option value="10">10 dezenas</option>
+                    <option value="11">11 dezenas</option>
+                    <option value="12">12 dezenas</option>
+                    <option value="13">13 dezenas</option>
+                    <option value="14">14 dezenas</option>
+                    <option value="15">15 dezenas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="selection-count" aria-live="polite">
+                <span id="selection-count">00</span><span class="count-divider">/</span><span id="game-size-count">7</span>
+              </div>
+            </div>
+
+            <div id="number-grid" class="number-grid dia-number-grid" role="group" aria-label="Escolha as dezenas de 01 a 31"></div>
+
+            <div class="picker-footer">
+              <span id="selection-hint" class="selection-hint" aria-live="polite">Nenhuma dezena selecionada</span>
+              <button id="clear-button" class="text-button" type="button">Limpar seleção</button>
+            </div>
+          </div>
+
+          <aside class="card summary-card" aria-labelledby="summary-title">
+            <div class="summary-top">
+              <p class="section-kicker">02 / SUA APOSTA</p>
+              <span class="summary-spark" aria-hidden="true">✳</span>
+            </div>
+            <h2 id="summary-title">Sua aposta</h2>
+            <p id="result-message" class="result-message" aria-live="polite">
+              Suas dezenas vão aparecer aqui.
+            </p>
+
+            <div id="result-numbers" class="result-numbers" aria-label="Dezenas escolhidas">
+              <span class="result-placeholder">Escolha números no volante</span>
+            </div>
+
+            <div class="dia-month-select">
+              <label for="month-select">Mês da Sorte</label>
+              <select id="month-select">
+                <option value="">Selecione um mês</option>
+                <option value="Janeiro">Janeiro</option>
+                <option value="Fevereiro">Fevereiro</option>
+                <option value="Março">Março</option>
+                <option value="Abril">Abril</option>
+                <option value="Maio">Maio</option>
+                <option value="Junho">Junho</option>
+                <option value="Julho">Julho</option>
+                <option value="Agosto">Agosto</option>
+                <option value="Setembro">Setembro</option>
+                <option value="Outubro">Outubro</option>
+                <option value="Novembro">Novembro</option>
+                <option value="Dezembro">Dezembro</option>
+              </select>
+              <p>O prêmio do mês é independente e cumulativo com os prêmios por acertos.</p>
+            </div>
+
+            <div class="stats-divider"></div>
+            <div class="stats-heading-row">
+              <p class="stats-heading">ANÁLISE ESTATÍSTICA</p>
+              <div class="stats-period-control">
+                <label for="stats-period-input">Últimos concursos</label>
+                <input id="stats-period-input" type="number" min="1" step="1" disabled />
+                <button id="stats-update-button" class="stats-update-button" type="button" disabled>
+                  Atualizar
+                </button>
+              </div>
+            </div>
+            <p id="stats-period-label" class="stats-period-label">Analisar últimos concursos</p>
+            <div id="stats-grid" class="stats-grid" aria-label="Estatísticas da aposta"></div>
+            <p id="stats-warning" class="stats-warning" role="status" aria-live="polite">
+              Escolha as dezenas e o Mês da Sorte para consultar as estatísticas.
+            </p>
+
+            <div class="summary-actions">
+              <button id="generate-button" class="button button-primary" type="button" disabled>
+                <span aria-hidden="true">✳</span> Gerar combinação
+              </button>
+              <button id="save-game-button" class="button button-secondary" type="button" disabled>
+                Salvar aposta
+              </button>
+              <button id="copy-button" class="button button-secondary" type="button" disabled>
+                Copiar aposta
+              </button>
+            </div>
+            <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+          </aside>
+        </section>
+
+        <section class="charts-panel" aria-labelledby="charts-heading">
+          <div class="charts-header">
+            <div>
+              <p class="section-kicker">ESTATÍSTICAS DO HISTÓRICO</p>
+              <h2 id="charts-heading">Gráficos dos sorteios</h2>
+              <p id="charts-summary" class="charts-summary">Aguardando o carregamento dos resultados.</p>
+            </div>
+            <div class="charts-controls">
+              <label for="chart-type-select">Gráfico</label>
+              <select id="chart-type-select">
+                <option value="frequency">Dezenas mais sorteadas</option>
+                <option value="overdue">Dezenas mais atrasadas</option>
+                <option value="monthFrequency">Meses mais sorteados</option>
+                <option value="monthOverdue">Meses mais atrasados</option>
+                <option value="ranges">Frequência por faixa</option>
+                <option value="parity">Ímpares x pares</option>
+              </select>
+              <label for="charts-period-select">Período</label>
+              <select id="charts-period-select">
+                <option value="100">Últimos 100</option>
+                <option value="500">Últimos 500</option>
+                <option value="all">Todo o histórico</option>
+              </select>
+            </div>
+          </div>
+          <h3 id="charts-title" class="charts-title">Gráficos do histórico</h3>
+          <ol id="charts-list" class="charts-list" aria-label="Gráfico estatístico"></ol>
+          <p id="charts-note" class="charts-note">
+            Os gráficos serão calculados com os concursos disponíveis.
+          </p>
+          <p class="charts-disclaimer">
+            As estatísticas descrevem resultados passados e não preveem sorteios futuros.
+          </p>
+        </section>
+
+        <section class="saved-games-panel" aria-labelledby="saved-games-title">
+          <div class="saved-games-heading">
+            <div>
+              <p class="section-kicker">SEUS JOGOS</p>
+              <h2 id="saved-games-title">Jogos salvos</h2>
+              <p class="saved-games-description">
+                Salvos neste navegador. Os pontos são conferidos em todos os concursos do histórico.
+              </p>
+            </div>
+            <span id="saved-games-count" class="saved-games-count">0 jogos salvos</span>
+          </div>
+          <p id="saved-games-status" class="saved-games-status" role="status" aria-live="polite">
+            Nenhum jogo salvo ainda.
+          </p>
+          <div id="saved-games-list" class="saved-games-list">
+            <p class="saved-games-empty">Seus jogos salvos aparecerão aqui.</p>
+          </div>
+        </section>
+
+        <section class="history-panel" aria-label="Histórico de resultados">
+          <div>
+            <p id="history-status" class="history-status" role="status" aria-live="polite">
+              Carregando histórico de resultados...
+            </p>
+            <p class="history-note">
+              Atualizações ficam salvas neste navegador. Baixe o JSON para atualizar a base do projeto.
+            </p>
+          </div>
+          <div class="history-admin-controls">
+            <button id="admin-logout-button" class="button button-secondary" type="button" hidden>
+              Encerrar sessão
+            </button>
+            <button id="download-history-button" class="button button-secondary" type="button" disabled hidden>
+              Baixar histórico JSON
+            </button>
+          </div>
+        </section>
+
+        <section class="donation-card" aria-labelledby="donation-title">
+          <div class="donation-content">
+            <p class="section-kicker">APOIE O PROJETO</p>
+            <h2 id="donation-title">Gostou do simulador?</h2>
+            <p class="donation-description">
+              Se quiser ajudar a manter o projeto, você pode contribuir com qualquer valor via Pix.
+            </p>
+            <div class="pix-key-panel">
+              <span class="pix-key-label">Chave Pix aleatória</span>
+              <code id="donation-pix-key" class="pix-key-value">4622b3ac-deeb-400b-9d6d-da90b2ff7c2d</code>
+              <button id="copy-pix-button" class="button button-primary" type="button">Copiar chave Pix</button>
+              <p id="pix-copy-feedback" class="pix-copy-feedback" role="status" aria-live="polite"></p>
+            </div>
+            <p class="donation-mobile-tip">No celular? Copie a chave e cole no app do seu banco.</p>
+          </div>
+          <figure class="pix-qr">
+            <img src="./qrcode.png" alt="QR Code Pix para apoiar o projeto" width="184" height="189" />
+            <figcaption>Ou escaneie com a câmera do banco.</figcaption>
+          </figure>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <p>Feito para ajudar você a montar sua aposta.</p>
+        <p class="disclaimer">
+          Este simulador é independente e não possui vínculo com a Caixa Econômica Federal.
+          Loterias são jogos de azar. Jogue com responsabilidade.
+        </p>
+      </footer>
+    </div>
+
+    <script type="module" src="./js/diadesorte.js"></script>
+  </body>
+</html>
